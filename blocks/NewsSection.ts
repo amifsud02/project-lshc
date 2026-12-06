@@ -17,8 +17,9 @@ export const NewsSectionBlock: Block = {
     {
       name: 'layout',
       type: 'select',
-      defaultValue: 'grid',
+      defaultValue: 'carousel',
       options: [
+        { label: 'Carousel', value: 'carousel' },
         { label: 'Grid', value: 'grid' },
         { label: 'List', value: 'list' },
         { label: 'Featured + Grid', value: 'featured' },

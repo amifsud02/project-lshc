@@ -162,17 +162,3 @@ export async function getMatchCoverage(fixture: Pick<Fixture, 'id' | 'fixtureCod
   })
   return docs as News[]
 }
-
-/** The matches a preview, report or round-up is about, in date order, for the links back to their match pages. */
-export async function getNewsFixtures(post: News): Promise<Fixture[]> {
-  const fixtureId = post.fixture && typeof post.fixture === 'object' ? post.fixture.id : post.fixture
-  const codes = [post.mhaMatchId, ...(post.mhaMatchIds ?? [])].filter((code): code is string => Boolean(code))
-  const or: Where[] = [
-    ...(fixtureId ? [{ id: { equals: fixtureId } }] : []),
-    ...(codes.length ? [{ fixtureCode: { in: codes } }] : []),
-  ]
-  if (!or.length) return []
-
-  const { docs } = await cachedFind({ collection: 'fixtures', where: { or }, depth: 1, limit: 50, sort: 'startDate' })
-  return docs as Fixture[]
-}

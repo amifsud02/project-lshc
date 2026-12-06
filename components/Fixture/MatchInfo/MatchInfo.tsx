@@ -1,15 +1,6 @@
-import Link from 'next/link'
-
 import NewsCard from '@/components/News/NewsCard/NewsCard'
 import type { News } from '@/payload-types'
-import { paths } from '@/lib/seo/site'
-import type { NormalizedFixture } from '@/lib/utils/normalize/sports'
 import styles from './MatchInfo.module.css'
-
-const part = (iso: string, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Malta', ...options }).format(new Date(iso))
-
-const matchDate = (iso: string) => part(iso, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
 const categorySlug = (post: News) => (typeof post.category === 'object' ? post.category?.slug : undefined)
 
@@ -43,49 +34,5 @@ export function MatchCoverage({ posts }: { posts: News[] }) {
         ))}
       </div>
     </section>
-  )
-}
-
-const MatchLinkContent = ({ fixture }: { fixture: NormalizedFixture }) => {
-  const hasLineups = fixture.homeLineup.length > 0 || fixture.awayLineup.length > 0
-
-  return (
-    <>
-      <Link href={paths.fixture(fixture.slug)}>
-        {fixture.homeTeam.name} vs {fixture.awayTeam.name}
-        {hasLineups ? ': line-ups and scorers' : ': match page'}
-      </Link>
-      <span className={styles.matchLinkMeta}>
-        {[fixture.competition?.name, matchDate(fixture.startDate)].filter(Boolean).join(' · ')}
-      </span>
-    </>
-  )
-}
-
-/** On a preview, report or round-up: the matches it is about, each linked to its match page. */
-export function MatchLinks({ fixtures }: { fixtures: NormalizedFixture[] }) {
-  if (!fixtures.length) return null
-
-  if (fixtures.length === 1) {
-    return (
-      <p className={styles.matchLink}>
-        <MatchLinkContent fixture={fixtures[0]} />
-      </p>
-    )
-  }
-
-  return (
-    <nav aria-labelledby="round-up-matches" className={styles.matchLinksNav}>
-      <h2 id="round-up-matches" className={styles.matchLinksTitle}>
-        Every match in this round-up
-      </h2>
-      <ul className={styles.matchLinks}>
-        {fixtures.map((fixture) => (
-          <li key={fixture.id} className={styles.matchLink}>
-            <MatchLinkContent fixture={fixture} />
-          </li>
-        ))}
-      </ul>
-    </nav>
   )
 }

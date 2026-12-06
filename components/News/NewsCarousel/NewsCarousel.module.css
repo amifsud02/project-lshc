@@ -1,0 +1,108 @@
+.section {
+  padding-top: 50px;
+  padding-bottom: 50px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.viewAll {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Phones swipe; the arrows appear once a slide no longer fills the screen. */
+.arrows {
+  display: none;
+  gap: 8px;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-rule-soft);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+.arrow:hover:not(:disabled) {
+  background: var(--color-club);
+  border-color: var(--color-club);
+  color: #fff;
+}
+
+.arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.arrow:focus-visible {
+  outline: 2px solid var(--color-club);
+  outline-offset: 2px;
+}
+
+.track {
+  display: flex;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Most of one card, with the next peeking in so it reads as swipeable. */
+.slide {
+  flex: 0 0 85%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* The card's own bottom margin is for stacked lists, not a row. */
+.slide > * {
+  margin-bottom: 0;
+}
+
+@media (min-width: 768px) {
+  .arrows {
+    display: flex;
+  }
+
+  .slide {
+    flex-basis: calc((100% - 24px) / 2);
+  }
+}
+
+@media (min-width: 1100px) {
+  .slide {
+    flex-basis: calc((100% - 48px) / 3);
+  }
+}

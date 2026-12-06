@@ -442,7 +442,7 @@ export interface RichTextBlock {
  */
 export interface NewsSectionBlock {
   heading?: string | null;
-  layout?: ('grid' | 'list' | 'featured') | null;
+  layout?: ('carousel' | 'grid' | 'list' | 'featured') | null;
   limit?: number | null;
   /**
    * Only show posts matching any of these tags. Leave empty for all.

@@ -71,7 +71,7 @@ export const SEED_PAGES: SeedPage[] = [
         sortOrder: 'desc',
         limit: 5,
       },
-      { blockType: 'newsSection', heading: 'Latest News', layout: 'featured', limit: 6, showViewAll: true },
+      { blockType: 'newsSection', heading: 'Latest News', layout: 'carousel', limit: 6, showViewAll: true },
       {
         blockType: 'joinUs',
         heading: 'Join La Salle Handball',

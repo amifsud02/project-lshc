@@ -13,6 +13,7 @@ import sponsorStyles from '@/components/Sponsor/sponsors.module.css'
 import PlayerCard from '@/components/PlayerCard/PlayerCard'
 import playerCardStyles from '@/components/PlayerCard/PlayerCard.module.css'
 import NewsCard from '@/components/News/NewsCard/NewsCard'
+import NewsCarousel from '@/components/News/NewsCarousel/NewsCarousel'
 import { OtherArticles } from '@/components/StyledComponents'
 import Link from 'next/link'
 import Fixtures from '@/components/Fixture/Fixture'
@@ -152,7 +153,7 @@ const NewsSectionAdapter = async ({
   showViewAll,
 }: {
   heading?: string
-  layout?: 'grid' | 'list' | 'featured'
+  layout?: 'carousel' | 'grid' | 'list' | 'featured'
   limit?: number
   tags?: Array<{ tag: string }>
   showViewAll?: boolean
@@ -169,6 +170,17 @@ const NewsSectionAdapter = async ({
     sort: '-publishedAt',
   })
   if (!docs.length) return null
+
+  if (layout === 'carousel') {
+    return (
+      <NewsCarousel heading={heading || 'Latest News'} showViewAll={showViewAll}>
+        {docs.map((post) => (
+          <NewsCard key={post.id} data={post} />
+        ))}
+      </NewsCarousel>
+    )
+  }
+
   const [featured, ...rest] = docs
 
   return (
