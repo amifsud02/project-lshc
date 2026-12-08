@@ -379,21 +379,6 @@ export interface HeroBlock {
         id?: string | null;
       }[]
     | null;
-  /**
-   * Up to two buttons under the title. Leave empty for "Become a member" and "Fixtures and results".
-   */
-  buttons?:
-    | {
-        label: string;
-        url: string;
-        style?: ('primary' | 'secondary') | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Show La Salle's next scheduled match along the bottom of the hero.
-   */
-  showNextMatch?: boolean | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'hero';
@@ -3331,15 +3316,6 @@ export interface HeroBlockSelect<T extends boolean = true> {
         caption?: T;
         id?: T;
       };
-  buttons?:
-    | T
-    | {
-        label?: T;
-        url?: T;
-        style?: T;
-        id?: T;
-      };
-  showNextMatch?: T;
   id?: T;
   blockName?: T;
 }

@@ -17,7 +17,6 @@ import NewsCarousel from '@/components/News/NewsCarousel/NewsCarousel'
 import { OtherArticles } from '@/components/StyledComponents'
 import Link from 'next/link'
 import Fixtures from '@/components/Fixture/Fixture'
-import { isClubMatch } from '@/components/Match/MatchCard'
 import UpcomingMatches from '@/components/Fixture/UpcomingMatches/UpcomingMatches'
 import Standings from '@/components/Standings/Standings'
 import { fixtureFromPayload, standingFromPayload } from '@/lib/utils/normalize/sports'
@@ -54,33 +53,12 @@ const refId = (r: Ref): string | number | undefined => {
   return r
 }
 
-/** La Salle's next scheduled match, for the hero strip. Other clubs' games in the fixtures list are skipped. */
-async function nextClubMatch() {
-  // Rounded to the hour so the cached query is shared between requests.
-  const now = new Date()
-  now.setMinutes(0, 0, 0)
-  const { docs } = await cachedFind({
-    collection: 'fixtures',
-    where: {
-      and: [{ startDate: { greater_than_equal: now.toISOString() } }, { status: { equals: 'Scheduled' } }],
-    },
-    sort: 'startDate',
-    depth: 2,
-    limit: 20,
-  })
-  return docs.map(fixtureFromPayload).find(isClubMatch) ?? null
-}
-
-const HeroAdapter = async ({
+const HeroAdapter = ({
   title,
   slides,
-  buttons,
-  showNextMatch,
 }: {
   title?: any
   slides?: Array<{ image: Media; caption?: string }>
-  buttons?: Array<{ label?: string | null; url?: string | null; style?: 'primary' | 'secondary' | null }> | null
-  showNextMatch?: boolean | null
 }) => {
   const heroSlides = slides
     ?.map((s) => ({
@@ -88,12 +66,7 @@ const HeroAdapter = async ({
       alt: s.caption || mediaAlt(s.image),
     }))
     .filter((s) => s.src)
-  const heroButtons = (buttons ?? [])
-    .filter((b) => b.label && b.url)
-    .map((b) => ({ label: b.label!, href: b.url!, style: b.style ?? undefined }))
-  // Treat "not set yet" (blocks saved before the field existed) as on.
-  const nextMatch = showNextMatch === false ? null : await nextClubMatch()
-  return <Hero title={title ?? undefined} slides={heroSlides} buttons={heroButtons} nextMatch={nextMatch} />
+  return <Hero title={title ?? undefined} slides={heroSlides} />
 }
 
 const PageHeaderAdapter = (props: {
