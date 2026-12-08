@@ -1,5 +1,6 @@
 import PageHeader from '@/components/PageHeader/PageHeader'
 import Swatches from './Swatches'
+import ComponentsShowcase, { COMPONENT_SECTIONS } from './ComponentsShowcase'
 import './styleguide.css'
 
 export const metadata = {
@@ -8,8 +9,9 @@ export const metadata = {
 }
 
 /**
- * Living reference for the design system in app/(app)/styles. Every primitive
- * is rendered once so a change to tokens or ui.css can be checked in one place.
+ * Living reference for the design system: tokens and primitives first, then
+ * every site component with its variants, rendered from made-up data in
+ * sample-data.ts so the page looks the same with or without CMS content.
  * Not linked from the site navigation.
  */
 export default function StyleGuidePage() {
@@ -19,14 +21,66 @@ export default function StyleGuidePage() {
       <section className="parent shop">
         <div className="sg">
           <p className="lead">
-            Tokens live in <code>styles/tokens.css</code>, primitives in <code>styles/ui.css</code>.
-            Page stylesheets compose these and add only what is specific to that page.
+            The Tailwind theme (font sizes, breakpoints, core colours) lives in <code>globals.css</code>, other
+            tokens in <code>styles/tokens.css</code>, primitives in <code>styles/ui.css</code>. New UI uses
+            Tailwind + shadcn. See <code>docs/design-system.md</code>.
           </p>
 
-          <h2 className="section-title">Colour</h2>
+          <nav className="sg-toc" aria-label="Style guide contents">
+            <div>
+              <p className="sg-toc__label">Foundations</p>
+              <ul>
+                <li><a href="#colour">Colour</a></li>
+                <li><a href="#type-scale">Type scale</a></li>
+                <li><a href="#headings">Headings</a></li>
+                <li><a href="#primitives">Primitives (ui.css)</a></li>
+              </ul>
+            </div>
+            <div>
+              <p className="sg-toc__label">Components</p>
+              <ul className="sg-toc__cols">
+                {COMPONENT_SECTIONS.map(([id, label]) => (
+                  <li key={id}><a href={`#${id}`}>{label}</a></li>
+                ))}
+              </ul>
+            </div>
+          </nav>
+
+          <h2 className="section-title" id="colour">Colour</h2>
           <Swatches />
 
-          <h2 className="section-title">Type</h2>
+          <h2 className="section-title" id="type-scale">Type scale</h2>
+          <div className="card sg__stack">
+            {[
+              ['--text-5xl', '48px'],
+              ['--text-4xl', '36px'],
+              ['--text-3xl', '30px'],
+              ['--text-2xl', '24px'],
+              ['--text-xl', '20px'],
+              ['--text-lg', '18px'],
+              ['--text-base', '16px'],
+              ['--text-md', '15.5px'],
+              ['--text-sm', '14px'],
+              ['--text-xs', '12px · minimum'],
+            ].map(([token, size]) => (
+              <div key={token} className="sg-type">
+                <code>{token}</code>
+                <span className="sg-type__size">{size}</span>
+                <span style={{ fontSize: `var(${token})`, lineHeight: 1.2 }}>Handball in Malta</span>
+              </div>
+            ))}
+          </div>
+
+          <h2 className="section-title" id="headings">Headings</h2>
+          <div className="card sg__stack">
+            <p className="sg-variant__name">Section title · .title or var(--text-section): 20px on phones, 24px on desktop</p>
+            <h3 className="title" style={{ marginBottom: 0 }}>Upcoming fixtures</h3>
+            <p className="sg-variant__name">Squad position heading · .position-titles</p>
+            <h3 className="position-titles" style={{ paddingTop: 0 }}>Goalkeepers</h3>
+            <p className="sg-variant__name">Uppercase uses --heading-weight, --heading-tracking and --heading-leading. Body copy, buttons and labels stay in sentence case.</p>
+          </div>
+
+          <h2 className="section-title" id="primitives">Type</h2>
           <div className="card sg__stack">
             <p className="eyebrow">Eyebrow · .eyebrow</p>
             <h1 className="heading heading--lg">Heading large · .heading.heading--lg</h1>
@@ -169,6 +223,12 @@ export default function StyleGuidePage() {
           </div>
         </div>
       </section>
+
+      <div className="parent">
+        <h2 className="section-title sg-components__intro">Components</h2>
+        <p className="lead">Every site component with its variants, filled with made-up data. Not shown: the advert slot and the promo pop-up, which depend on live ads and timing.</p>
+      </div>
+      <ComponentsShowcase />
     </>
   )
 }
