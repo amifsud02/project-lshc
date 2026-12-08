@@ -45,7 +45,7 @@ const GalleryCard = async ({ data }: Props) => {
                     {imageSrc ? (
                         <Image
                             src={imageSrc}
-                            alt={data.title}
+                            alt=""
                             fill
                             unoptimized
                             style={{ objectFit: 'cover', objectPosition: 'center' }}
@@ -53,7 +53,7 @@ const GalleryCard = async ({ data }: Props) => {
                     ) : null}
                 </NewsImageWrapper>
                 <NewsInfo>
-                    <NewsDate>{formatDate(data.publishedAt)}</NewsDate>
+                    <NewsDate><time dateTime={String(data.publishedAt).slice(0, 10)}>{formatDate(data.publishedAt)}</time></NewsDate>
                     <NewsTitle>{data.title}</NewsTitle>
                 </NewsInfo>
             </Link>

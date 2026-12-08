@@ -16,7 +16,7 @@
 
 .shop__intro {
   max-width: 640px;
-  color: #32384a;
+  color: var(--color-text);
   line-height: 1.6;
   font-size: 15px;
   margin: 0 0 32px;
@@ -34,7 +34,7 @@
 .shop__section-head h2 {
   font-family: var(--font-sans);
   font-weight: 900;
-  font-size: 16px;
+  font-size: var(--text-base);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   margin: 0;
@@ -90,7 +90,7 @@
   letter-spacing: 0.22em;
   font-weight: 600;
   color: var(--color-ink);
-  background: #fff;
+  background: var(--color-white);
   padding: 5px 9px;
   border: 1px solid var(--color-ink);
 }
@@ -104,7 +104,7 @@
   font-size: 10px;
   letter-spacing: 0.26em;
   font-weight: 700;
-  color: #fff;
+  color: var(--color-white);
   background: var(--color-club);
   padding: 5px 10px;
   text-transform: uppercase;
@@ -169,7 +169,7 @@
 .product-card__title {
   font-family: var(--font-sans);
   font-weight: 800;
-  font-size: 18px;
+  font-size: var(--text-lg);
   text-transform: uppercase;
   letter-spacing: 0.02em;
   margin: 4px 0 10px;
@@ -179,7 +179,7 @@
 .product-card__price {
   font-family: var(--font-sans);
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--text-base);
   color: var(--color-ink);
 }
 
@@ -297,7 +297,7 @@
 }
 
 .pdp__description {
-  color: #32384a;
+  color: var(--color-text);
   line-height: 1.65;
   font-size: 15px;
   margin-bottom: 24px;
@@ -333,7 +333,7 @@
   display: flex;
   align-items: baseline;
   gap: 10px;
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 500;
 }
 
@@ -442,7 +442,7 @@
   font-weight: 600;
   text-align: center;
   color: var(--color-ink);
-  background: #fff;
+  background: var(--color-white);
 }
 
 .cart-line__remove {
@@ -524,7 +524,7 @@
 .checkout-section__title {
   font-family: var(--font-sans);
   font-weight: 900;
-  font-size: 16px;
+  font-size: var(--text-base);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   margin: 0 0 4px;
@@ -570,7 +570,7 @@
   align-items: baseline;
   padding: 12px 0;
   border-top: 1px solid var(--color-rule-soft);
-  font-size: 14px;
+  font-size: var(--text-sm);
   gap: 16px;
 }
 
@@ -597,7 +597,7 @@
 
 .summary {
   background: var(--color-ink);
-  color: #fff;
+  color: var(--color-white);
   padding: 28px 26px;
   position: sticky;
   top: 20px;
@@ -627,12 +627,12 @@
   justify-content: space-between;
   align-items: baseline;
   padding: 10px 0;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .summary__row--total {
   font-family: var(--font-sans);
-  font-size: 18px;
+  font-size: var(--text-lg);
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -641,7 +641,7 @@
   margin-top: 6px;
 }
 
-.summary__row--total .summary__amount { font-size: 20px; }
+.summary__row--total .summary__amount { font-size: var(--text-xl); }
 
 .summary__amount {
   font-family: var(--font-sans);
@@ -653,7 +653,7 @@
 
 .summary__help {
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: rgba(255, 255, 255, 0.6);
   line-height: 1.5;
   margin: 12px 0 0;
@@ -683,7 +683,7 @@
   color: rgba(255, 255, 255, 0.9);
   text-transform: uppercase;
   font-weight: 600;
-  font-size: 12px;
+  font-size: var(--text-xs);
   letter-spacing: 0.06em;
 }
 
@@ -715,7 +715,7 @@
 .empty-state__title {
   font-family: var(--font-sans);
   font-weight: 900;
-  font-size: 24px;
+  font-size: var(--text-2xl);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   margin: 0 0 8px;
@@ -723,7 +723,7 @@
 
 .empty-state__body {
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: var(--text-sm);
   margin: 0 0 20px;
   max-width: 540px;
 }
@@ -753,7 +753,7 @@
 .receipt__order {
   font-family: var(--font-sans);
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-sm);
   color: var(--color-ink);
   letter-spacing: 0.08em;
   margin: 0 0 4px;
@@ -761,7 +761,7 @@
 
 .receipt__email {
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: var(--text-sm);
   margin: 0 0 24px;
 }
 
@@ -779,7 +779,7 @@
   align-items: baseline;
   padding: 12px 0;
   border-top: 1px dashed var(--color-rule);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .receipt__row:first-child { border-top: none; }
@@ -809,7 +809,7 @@
   align-items: baseline;
   font-family: var(--font-sans);
   font-weight: 900;
-  font-size: 20px;
+  font-size: var(--text-xl);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   padding-top: 12px;
@@ -827,7 +827,7 @@
   color: var(--color-club);
   font-family: var(--font-sans);
   font-weight: 700;
-  font-size: 12px;
+  font-size: var(--text-xs);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   text-decoration: none;
@@ -863,7 +863,7 @@
   border: 1px solid currentColor;
 }
 
-.order-badge--paid { color: #0a7d2d; }
+.order-badge--paid { color: var(--color-success); }
 .order-badge--pending { color: var(--color-text-muted); }
 .order-badge--cancelled, .order-badge--refunded { color: var(--color-danger); }
 .order-badge--fulfilled { color: var(--color-club); }

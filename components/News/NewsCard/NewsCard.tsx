@@ -54,7 +54,7 @@ const NewsCard = async ({ data }: INewsCard) => {
                     {imageSrc ? (
                         <Image
                             src={imageSrc}
-                            alt={data.title}
+                            alt=""
                             fill={true}
                             style={{
                                 objectFit: 'cover',
@@ -64,7 +64,7 @@ const NewsCard = async ({ data }: INewsCard) => {
                     ) : null}
                 </NewsImageWrapper>
                 <NewsInfo>
-                    <NewsDate>{formattedDate}</NewsDate>
+                    <NewsDate><time dateTime={dayjs(data.publishedAt).tz(DISPLAY_TZ).format('YYYY-MM-DD')}>{formattedDate}</time></NewsDate>
                     <NewsTitle>{data.title}</NewsTitle>
                 </NewsInfo>
             </Link>

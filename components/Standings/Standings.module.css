@@ -7,7 +7,7 @@
 }
 
 .sectionTitle {
-  font-size: 20px;
+  font-size: var(--text-xl);
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -32,9 +32,9 @@
 }
 
 .tableHeaderRow {
-  background: var(--gradient);
+  background: var(--gradient-band);
   color: white;
-  font-size: 12px;
+  font-size: var(--text-xs);
   letter-spacing: 0.05em;
   font-weight: 800;
   text-transform: uppercase;
@@ -66,7 +66,7 @@
   padding: 15px 10px;
   min-width: 35px;
   font-weight: 600;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 /* Columns: Pos, Team, GP, W, D, L, GD, Pts. Phones keep GP, GD and Pts. */
