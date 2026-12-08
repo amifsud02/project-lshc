@@ -2,7 +2,7 @@
 
 .section {
   --um-bg: var(--color-ink);
-  --um-highlight: #0b3aa8;
+  --um-highlight: var(--color-club-bright);
   --um-line: rgba(255, 255, 255, 0.14);
   --um-soft: rgba(255, 255, 255, 0.6);
 
@@ -108,131 +108,29 @@
 
 .track {
   display: flex;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  border-top: 1px solid var(--um-line);
-  border-bottom: 1px solid var(--um-line);
 }
 
 .track::-webkit-scrollbar {
   display: none;
 }
 
+/* A slot in the scroller; the card itself is components/Match/MatchCard. */
 .card {
-  box-sizing: border-box;
-  container-type: inline-size;
   flex: 0 0 82%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 40px;
-  min-height: 440px;
-  padding: 28px 24px 32px;
-  border-right: 1px solid var(--um-line);
+  min-width: 0;
   scroll-snap-align: start;
-}
-
-.card:first-child {
-  border-left: 1px solid var(--um-line);
-}
-
-.cardNext {
-  background: var(--um-highlight);
-  border-color: var(--um-highlight);
-}
-
-.meta p,
-.bottom p {
-  margin: 0;
-}
-
-.competition {
-  margin-bottom: 28px !important;
-  font-size: var(--text-xs);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.metaStrong {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.6;
-}
-
-.metaSoft {
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--um-soft);
-}
-
-.cardNext .metaSoft {
-  color: var(--color-white);
-}
-
-.bottom {
-  display: flex;
-  flex-direction: column;
-}
-
-.bigDate {
-  /* Sized to the card so "13 OCT" fills it without touching the edges. */
-  font-size: 56px;
-  font-size: min(29cqi, 88px);
-  font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.05em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.teams {
-  margin: 20px 0 32px;
-}
-
-.team {
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.6;
-  text-transform: uppercase;
-  color: var(--um-soft);
-  overflow-wrap: anywhere;
-}
-
-.teamClub,
-.cardNext .team {
-  color: var(--color-white);
-}
-
-.cta {
-  display: block;
-  padding: 10px 16px;
-  background: var(--color-white);
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-align: center;
-  text-transform: uppercase;
-  transition: opacity 0.15s;
-}
-
-.cardNext .cta {
-  color: var(--um-highlight);
-}
-
-.cta:hover,
-.cta:focus-visible {
-  opacity: 0.88;
 }
 
 @media (min-width: 640px) {
   .card {
-    flex-basis: 50%;
+    flex-basis: calc((100% - 12px) / 2);
   }
 }
 
@@ -241,14 +139,11 @@
     padding: 64px 0 72px;
   }
 
-
   .arrows {
     display: flex;
   }
 
   .card {
-    flex-basis: 25%;
-    min-height: 520px;
-    padding: 32px 32px 36px;
+    flex-basis: calc((100% - 36px) / 4);
   }
 }
