@@ -178,3 +178,35 @@
   outline: 2px solid var(--color-paper);
   outline-offset: 2px;
 }
+
+/* Menu rows: full width, 48px tall, separated by hairlines, chevron on the right. */
+.nav__menu .navItemLink,
+.nav__menu .itemBtn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: left;
+  color: var(--color-white);
+}
+
+.nav__menu .chevron {
+  margin-right: 0;
+  flex-shrink: 0;
+}
+
+.nav__menu .mobile__dropdown > li a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.nav__menu .navItemLink:focus-visible,
+.nav__menu .itemBtn:focus-visible,
+.nav__menu .mobile__dropdown a:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+}
