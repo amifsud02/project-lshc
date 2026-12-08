@@ -4,6 +4,8 @@ import { ArrowRight, Plus } from 'lucide-react'
 import PageHeader from '@/components/PageHeader/PageHeader'
 import UpcomingMatches from '@/components/Fixture/UpcomingMatches/UpcomingMatches'
 import Fixtures from '@/components/Fixture/Fixture'
+import { MatchCard, MatchRow } from '@/components/Match/MatchCard'
+import Footer from '@/components/Footer/Footer'
 import Lineup from '@/components/Fixture/Lineup/Lineup'
 import Standings from '@/components/Standings/Standings'
 import CountdownTimer from '@/components/Countdown/CountdownTimerDynamic'
@@ -60,6 +62,7 @@ import {
 export const COMPONENT_SECTIONS = [
   ['page-header', 'Page header'],
   ['hero', 'Hero'],
+  ['match-card', 'Match card and row'],
   ['upcoming-matches', 'Upcoming matches'],
   ['results', 'Results list'],
   ['standings', 'Standings'],
@@ -74,6 +77,7 @@ export const COMPONENT_SECTIONS = [
   ['tabs', 'Tabs'],
   ['contact', 'Contact form'],
   ['shop', 'Shop and account'],
+  ['footer', 'Footer'],
   ['shadcn', 'shadcn primitives'],
 ] as const
 
@@ -109,7 +113,7 @@ export default async function ComponentsShowcase() {
         <PageHeader pageName="Fixtures and results" />
       </Specimen>
 
-      <Specimen id="hero" source="components/Hero/Hero.tsx" note="Full-screen, as on the home page. Two slides, so it autoplays and shows the pause button.">
+      <Specimen id="hero" source="components/Hero/Hero.tsx" note="Full-screen, as on the home page: title, two buttons (editable in the Hero block), and the club's next match along the bottom. Two slides, so it autoplays and shows the pause button.">
         <div className="sg-frame">
           <PageHeader
             variant="landing"
@@ -119,8 +123,40 @@ export default async function ComponentsShowcase() {
               { src: '/la-salle-hero.jpg', alt: 'La Salle men in a huddle' },
               { src: '/women-team-hero.jpg', alt: 'La Salle women team photo' },
             ]}
+            nextMatch={upcomingFixtures[0]}
           />
         </div>
+      </Specimen>
+
+      <Specimen id="match-card" source="components/Match/MatchCard.tsx" note="One match design for the fixtures band, results and the fixtures page. Home team first; score when finished, time when not; games without La Salle are labelled.">
+        <Variant name="Card on light: upcoming, result, other clubs">
+          <section className="parent">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <MatchCard fixture={upcomingFixtures[0]} />
+              <MatchCard fixture={results[0]} />
+              <MatchCard fixture={results[2]} />
+            </div>
+          </section>
+        </Variant>
+        <Variant name="Card on dark: next match, then the rest">
+          <div className="sg-frame sg-frame--band">
+            <section className="parent">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <MatchCard fixture={upcomingFixtures[0]} tone="dark" highlight />
+                <MatchCard fixture={upcomingFixtures[1]} tone="dark" />
+                <MatchCard fixture={upcomingFixtures[2]} tone="dark" />
+              </div>
+            </section>
+          </div>
+        </Variant>
+        <Variant name="Row">
+          <section className="parent">
+            <div className="flex flex-col gap-px bg-[var(--color-rule-soft)]">
+              <MatchRow fixture={results[0]} />
+              <MatchRow fixture={upcomingFixtures[2]} />
+            </div>
+          </section>
+        </Variant>
       </Specimen>
 
       <Specimen id="upcoming-matches" source="components/Fixture/UpcomingMatches/UpcomingMatches.tsx">
@@ -314,6 +350,25 @@ export default async function ComponentsShowcase() {
             <StatusBadge status="draft" label="Draft" />
           </div>
         </section>
+      </Specimen>
+
+      <Specimen id="footer" source="components/Footer/Footer.tsx" note="Explore lists the header's sections, then the footer's own links. Social links fall back to the club's accounts.">
+        <Footer
+          data={{
+            clubName: 'La Salle Handball Club',
+            tagline: 'An amateur club with a professional mentality.',
+            menuLinks: [{ label: 'Gallery', href: '/news/gallery' }, { label: 'Membership', href: '/membership' }],
+            social: {},
+            contact: { email: 'info@lasallehandball.com' },
+            copyright: `© ${new Date().getFullYear()} - La Salle Handball Club`,
+          }}
+          sections={[
+            { label: 'Club', href: '/club/history' },
+            { label: 'Teams', href: '/teams/men-first-team/all' },
+            { label: 'Fixtures', href: '/fixtures' },
+            { label: 'News', href: '/news' },
+          ]}
+        />
       </Specimen>
 
       <Specimen id="shadcn" source="components/ui/*" note="The base for new UI (Tailwind + shadcn).">
