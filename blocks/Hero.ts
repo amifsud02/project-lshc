@@ -31,5 +31,34 @@ export const HeroBlock: Block = {
         { name: 'caption', type: 'text' },
       ],
     },
+    {
+      name: 'buttons',
+      type: 'array',
+      maxRows: 2,
+      admin: {
+        description: 'Up to two buttons under the title. Leave empty for "Become a member" and "Fixtures and results".',
+      },
+      fields: [
+        { name: 'label', type: 'text', required: true },
+        { name: 'url', type: 'text', required: true },
+        {
+          name: 'style',
+          type: 'select',
+          defaultValue: 'primary',
+          options: [
+            { label: 'Primary (white)', value: 'primary' },
+            { label: 'Secondary (outline)', value: 'secondary' },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'showNextMatch',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: {
+        description: "Show La Salle's next scheduled match along the bottom of the hero.",
+      },
+    },
   ],
 }

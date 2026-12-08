@@ -43,11 +43,10 @@
 .slideOverlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    125deg,
-    rgba(1, 41, 111, 0.85) 0%,
-    rgba(0, 13, 36, 0.7) 100%
-  );
+  /* Lighter club tint so the photo shows, darker at the bottom behind the next-match strip. */
+  background:
+    linear-gradient(180deg, rgba(0, 13, 36, 0.35) 0%, rgba(0, 13, 36, 0.15) 45%, rgba(0, 13, 36, 0.85) 100%),
+    linear-gradient(125deg, rgba(1, 41, 111, 0.55) 0%, rgba(0, 13, 36, 0.3) 100%);
 }
 
 .hero :global(.slick-slider),
@@ -215,7 +214,7 @@
 .playToggle {
   position: absolute;
   right: var(--space-6);
-  bottom: var(--space-4);
+  top: 96px; /* below the header; the bottom edge belongs to the next-match strip */
   z-index: 3;
   display: inline-flex;
   align-items: center;
@@ -237,4 +236,120 @@
 .playToggle:focus-visible {
   outline: 2px solid var(--color-paper);
   outline-offset: 2px;
+}
+
+/* ---- Content over the slides ---- */
+.content {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+/* Secondary hero button: white outline on the photo. */
+.btnOutline {
+  background: transparent;
+  color: var(--color-white);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.btnOutline:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--color-white);
+}
+
+.btnOutline:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+}
+
+/* ---- Next match strip ---- */
+.strip {
+  background: rgba(0, 13, 36, 0.6);
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(6px);
+  color: var(--color-white);
+}
+
+.stripInner {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-4);
+  text-align: center;
+  justify-items: center;
+}
+
+.stripKicker {
+  font-size: var(--text-xs);
+  font-weight: var(--heading-weight);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.stripTeams {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--text-base);
+  font-weight: 800;
+}
+
+.stripTeam {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stripVs {
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.stripWhen {
+  font-size: var(--text-sm);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.stripCta {
+  margin-top: var(--space-1);
+}
+
+@media (min-width: 1024px) {
+  .stripInner {
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: var(--space-6);
+    text-align: left;
+    justify-items: start;
+  }
+
+  .stripCta {
+    margin-top: 0;
+  }
 }
