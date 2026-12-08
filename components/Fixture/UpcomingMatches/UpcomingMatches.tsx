@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import styles from './UpcomingMatches.module.css'
@@ -10,7 +11,26 @@ import {
   FIXTURE_CATEGORY_LABELS,
   type FixtureCategory,
 } from '@/lib/fixtures/categories'
-import { MatchCard } from '@/components/Match/MatchCard'
+import { venueName } from '@/lib/fixtures/venues'
+
+const DISPLAY_TZ = 'Europe/Malta'
+
+const part = (iso: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('en-GB', { timeZone: DISPLAY_TZ, ...options }).format(new Date(iso))
+
+const formatMatchDate = (iso: string) => {
+  const time = part(iso, { hour: '2-digit', minute: '2-digit', hour12: false })
+  return {
+    full: part(iso, { day: 'numeric', month: 'short', year: 'numeric' }),
+    day: part(iso, { day: 'numeric' }),
+    month: part(iso, { month: 'short' }).replace('.', ''),
+    // The MHA sync stores a missing throw-off time as midnight.
+    time: time === '00:00' ? 'Time TBC' : time,
+  }
+}
+
+/** Our own teams are shown brighter than the opponent. */
+const isClubTeam = (name: string) => /la\s*salle/i.test(name)
 
 type Props = {
   title?: string
@@ -114,11 +134,43 @@ export default function UpcomingMatches({ title, fixtures, limit, showCategoryFi
           <p className={styles.empty}>No upcoming matches scheduled yet.</p>
         ) : (
           <ul ref={trackRef} className={styles.track} onScroll={updateScroll}>
-            {visible.map((fixture, i) => (
-              <li key={fixture.id} className={styles.card}>
-                <MatchCard fixture={fixture} tone="dark" highlight={i === 0} />
-              </li>
-            ))}
+            {visible.map((fixture, i) => {
+              const date = formatMatchDate(fixture.startDate)
+              const venue = venueName(fixture.venue)
+              return (
+                <li key={fixture.id} className={`${styles.card} ${i === 0 ? styles.cardNext : ''}`}>
+                  <div className={styles.meta}>
+                    <p className={styles.competition}>{fixture.competition?.name ?? 'Match'}</p>
+                    <p className={styles.metaStrong}>{date.full}</p>
+                    <p className={styles.metaSoft}>{date.time}</p>
+                    {venue ? <p className={styles.metaSoft}>{venue}</p> : null}
+                  </div>
+
+                  <div className={styles.bottom}>
+                    <p className={`${styles.bigDate} numbers`} aria-hidden>
+                      {date.day} {date.month}
+                    </p>
+                    <div className={styles.teams}>
+                      {[fixture.homeTeam, fixture.awayTeam].map((team, t) => (
+                        <p
+                          key={t}
+                          className={`${styles.team} ${isClubTeam(team.name) ? styles.teamClub : ''}`}
+                        >
+                          {team.name}
+                        </p>
+                      ))}
+                    </div>
+                    <Link
+                      href={`/fixtures/${fixture.slug}`}
+                      className={styles.cta}
+                      aria-label={`Match centre: ${fixture.homeTeam.name} v ${fixture.awayTeam.name}, ${date.full}`}
+                    >
+                      Match centre
+                    </Link>
+                  </div>
+                </li>
+              )
+            })}
           </ul>
         )}
       </div>

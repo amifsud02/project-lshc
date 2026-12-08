@@ -1,8 +1,23 @@
+import Image from 'next/image'
+import Link from 'next/link'
+import dayjs from 'dayjs'
+import utc from 'dayjs/plugin/utc'
+import timezone from 'dayjs/plugin/timezone'
+
 import styles from './Fixture.module.css'
-import { MatchRow } from '@/components/Match/MatchCard'
+import { TimeScoreV2 } from './SinglePageComponents'
 import type { NormalizedFixture } from '@/lib/utils/normalize/sports'
 
-/** A list of matches as rows (results, the fixtures page). Each row is components/Match/MatchCard's MatchRow. */
+dayjs.extend(utc)
+dayjs.extend(timezone)
+
+const DISPLAY_TZ = 'Europe/Malta'
+
+const formatDateTime = (iso: string) => {
+  const d = dayjs(iso).tz(DISPLAY_TZ)
+  return { date: d.format('D MMMM YYYY'), time: d.format('HH:mm'), iso: d.format() }
+}
+
 const Fixtures = ({
   showTitle,
   data,
@@ -25,9 +40,68 @@ const Fixtures = ({
         </div>
       )}
       <div className={styles.matchWrapper}>
-        {data.map((fixture) => (
-          <MatchRow key={fixture.id} fixture={fixture} />
-        ))}
+        {data.map((fixture) => {
+          const { date, time, iso } = formatDateTime(fixture.startDate)
+          return (
+            <div className={styles.matchContent} key={fixture.id}>
+              <div className={styles.match}>
+                <div className={styles.homeTeam}>
+                  {fixture.homeTeam.logoUrl && (
+                    <div className={styles.teamBadge}>
+                      <Image
+                        src={fixture.homeTeam.logoUrl}
+                        alt={`${fixture.homeTeam.name}-logo`}
+                        width={256}
+                        height={256}
+                        loading="eager"
+                      />
+                    </div>
+                  )}
+                  <span className={styles.teamName}>{fixture.homeTeam.name}</span>
+                </div>
+
+                <div className={styles.matchDetails}>
+                  <div>
+                    <time dateTime={iso} className={`${styles.matchDate} numbers`}>{date}</time>
+                    <div className={styles.matchType}>
+                      <h4>{fixture.competition?.name ?? ''}</h4>
+                    </div>
+                  </div>
+                  <div className={styles.matchScore}>
+                    {fixture.isFinished ? (
+                      <span className="numbers">
+                        {fixture.homeScore} - {fixture.awayScore}
+                      </span>
+                    ) : (
+                      <TimeScoreV2 className="numbers">{time}</TimeScoreV2>
+                    )}
+                  </div>
+                  <div>
+                    <span className={styles.fixtureLink}>
+                      <Link href={`/fixtures/${fixture.slug}`}>
+                        {fixture.isFinished ? 'Match Report' : 'Match Centre'}
+                      </Link>
+                    </span>
+                  </div>
+                </div>
+
+                <div className={styles.awayTeam}>
+                  <span className={styles.teamName}>{fixture.awayTeam.name}</span>
+                  {fixture.awayTeam.logoUrl && (
+                    <div className={styles.teamBadge}>
+                      <Image
+                        src={fixture.awayTeam.logoUrl}
+                        alt={`${fixture.awayTeam.name}-logo`}
+                        width={256}
+                        height={256}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )
+        })}
       </div>
     </section>
   )
