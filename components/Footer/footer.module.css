@@ -116,19 +116,16 @@
         margin: 25px 0;
     }
     
+    .title
+    {
+        font-size: 1.15em;
+        letter-spacing: 1px;
+    }
+
     .subFooter
     {
         flex-direction: column;
         align-items: center;
         gap: 10px;
     }
-}
-/* Footer column headings: the club heading style at a smaller size. */
-.footerTitle {
-    margin-bottom: 20px;
-    font-size: var(--text-lg);
-    font-weight: var(--heading-weight);
-    letter-spacing: var(--heading-tracking);
-    line-height: var(--heading-leading);
-    text-transform: uppercase;
 }

@@ -27,7 +27,7 @@ const Footer: React.FC<{ data?: NormalizedFooter }> = ({ data }) => {
       <div className={styles.footer}>
         <div className={`${styles.footerContent} parent`}>
           <div className={`${styles.fc40} ${styles.fcFlex} ${styles.fcWs}`}>
-            <div className={styles.footerTitle}>{d.clubName}</div>
+            <div className="title">{d.clubName}</div>
             {d.tagline ? <div>{d.tagline}</div> : null}
 
             <ul className={styles.socialLinks}>
@@ -78,7 +78,7 @@ const Footer: React.FC<{ data?: NormalizedFooter }> = ({ data }) => {
 
           {d.menuLinks.length > 0 ? (
             <div className={`${styles.fc30} ${styles.fcFlex} ${styles.fcWs}`}>
-              <div className={styles.footerTitle}>Quick Links</div>
+              <div className="title">Quick Links</div>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                 {d.menuLinks.map((l) => (
                   <li key={l.label} className="fInfo">
@@ -95,7 +95,7 @@ const Footer: React.FC<{ data?: NormalizedFooter }> = ({ data }) => {
           ) : null}
 
           <div className={`${styles.fc30} ${styles.fcFlex} ${styles.fcRight} ${styles.fcWs}`}>
-            <div className={styles.footerTitle}>Contact Us</div>
+            <div className="title">Contact Us</div>
             {d.contact.email ? (
               <div className="fInfo"><a href={`mailto:${d.contact.email}`}>{d.contact.email}</a></div>
             ) : null}

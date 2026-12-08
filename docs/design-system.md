@@ -20,7 +20,7 @@ A living reference renders every primitive at `/styleguide` (not indexed, not li
 - **Layout:** sections sit in `.parent` (max `--container-max`, side gutter `--container-gutter`). When overriding its padding, set `paddingTop`/`paddingBottom` only so the gutter stays and edges line up.
 - **Compose, don't fork.** A page stylesheet (`shop.css`, `auth.css`, `account.css`, `nursery.css`) holds only what is specific to that page. If you need a button, field or alert, use the primitive.
 - **Forms are friendly.** Sentence-case 14px labels, 48px rounded white inputs, a navy focus ring, hints and errors under the field, and an `(optional)` marker via `.field__optional` rather than asterisks.
-- **Headings are uppercase: it is the club style.** Every uppercase heading uses `--heading-weight` (800), `--heading-tracking` (0.02em) and `--heading-leading`. Section titles use `.title` or `font-size: var(--text-section)` (20px on phones, 24px on desktop). Body copy, buttons and form labels stay in sentence case.
+- **Headings are uppercase: it is the club style.** Keep the live look: section titles use `.title`; for new headings, `--heading-weight` (800) and `--heading-tracking` (0.02em) are available. Body copy, buttons and form labels stay in sentence case.
 - **Accessibility basics:** text at least 12px and 4.5:1 contrast; icon-only links and buttons need an `aria-label`; touch targets at least 44px; never hide scrollbars on the page itself; anything that moves on its own needs a pause control and must respect `prefers-reduced-motion`.
 - **Legacy variables** (`--accent-color`, `--secondary-color`, `--shop-*`) still resolve but should not be used in new code.
 

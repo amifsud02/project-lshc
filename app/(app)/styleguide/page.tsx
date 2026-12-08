@@ -73,11 +73,11 @@ export default function StyleGuidePage() {
 
           <h2 className="section-title" id="headings">Headings</h2>
           <div className="card sg__stack">
-            <p className="sg-variant__name">Section title · .title or var(--text-section): 20px on phones, 24px on desktop</p>
+            <p className="sg-variant__name">Section title · .title</p>
             <h3 className="title" style={{ marginBottom: 0 }}>Upcoming fixtures</h3>
             <p className="sg-variant__name">Squad position heading · .position-titles</p>
             <h3 className="position-titles" style={{ paddingTop: 0 }}>Goalkeepers</h3>
-            <p className="sg-variant__name">Uppercase uses --heading-weight, --heading-tracking and --heading-leading. Body copy, buttons and labels stay in sentence case.</p>
+            <p className="sg-variant__name">Headings are uppercase, as on the live site. Body copy, buttons and labels stay in sentence case.</p>
           </div>
 
           <h2 className="section-title" id="primitives">Type</h2>

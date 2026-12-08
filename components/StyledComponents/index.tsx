@@ -6,11 +6,6 @@ export const ArticleContent = styled.div`
     max-width: 1015px;
     width: 83.33333333%;
     margin: 0 auto;
-    /* Rich text arrives wrapped in its own div, so set the reading size here
-       rather than only on direct children. */
-    font-size: 18px;
-    line-height: var(--leading-body);
-    color: var(--color-text);
 
     > p, h3 {
         font-size: 18px;
@@ -110,7 +105,7 @@ export const NewsInfo = styled.div`
 `
 
 export const NewsDate = styled.p`
-    font-size: var(--text-xs);
+    font-size: 11px;
     font-family: var(--font-manrope),sans-serif;
     font-weight: 600;
     text-transform: uppercase;

@@ -160,14 +160,14 @@
   font-size: 15px;
 }
 
-/* 44px touch target for the menu toggle (WCAG 2.5.8). */
+/* Larger touch target for the menu toggle (WCAG 2.5.8); the icon itself is unchanged. */
 .menuToggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 44px;
   height: 44px;
-  margin-right: -8px;
+  margin: -8px;
   padding: 0;
   background: none;
   border: 0;

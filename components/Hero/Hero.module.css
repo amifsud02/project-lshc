@@ -211,7 +211,8 @@
   line-height: 1;
 }
 
-/* Pause/play control for the auto-advancing slideshow (WCAG 2.2.2). */
+/* Pause/play control for the auto-advancing slideshow (WCAG 2.2.2).
+   Hidden until it receives keyboard focus, so the hero looks as before. */
 .playToggle {
   position: absolute;
   right: var(--space-6);
@@ -224,17 +225,14 @@
   height: 44px;
   border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 999px;
-  background: rgba(0, 13, 36, 0.4);
-  color: var(--color-paper);
-  cursor: pointer;
-  transition: background var(--duration-fast) var(--ease-out);
-}
-
-.playToggle:hover {
   background: rgba(0, 13, 36, 0.7);
+  color: var(--color-white);
+  cursor: pointer;
+  opacity: 0;
 }
 
 .playToggle:focus-visible {
-  outline: 2px solid var(--color-paper);
+  opacity: 1;
+  outline: 2px solid var(--color-white);
   outline-offset: 2px;
 }

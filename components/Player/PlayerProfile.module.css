@@ -83,12 +83,10 @@
 
 .sectionTitle {
   margin: 0 0 14px;
-  color: var(--color-ink);
-  font-size: var(--text-section);
-  font-weight: var(--heading-weight);
-  letter-spacing: var(--heading-tracking);
-  line-height: var(--heading-leading);
+  font-size: var(--text-xl);
+  font-weight: 800;
   text-transform: uppercase;
+  color: var(--color-ink);
 }
 
 .note {

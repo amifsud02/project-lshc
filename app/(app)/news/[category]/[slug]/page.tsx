@@ -13,12 +13,6 @@ import { siteOpenGraph } from "@/lib/utils/metadata";
 import { seoDescription, seoImage, seoTitle, seoTitleText } from "@/lib/seo/meta";
 import { paths } from "@/lib/seo/site";
 import { breadcrumbJsonLd, newsArticleJsonLd } from "@/lib/seo/structuredData";
-import dayjs from "dayjs";
-import utc from "dayjs/plugin/utc";
-import timezone from "dayjs/plugin/timezone";
-
-dayjs.extend(utc);
-dayjs.extend(timezone);
 
 export const revalidate = 60
 
@@ -114,15 +108,6 @@ export default async function SingleNewsPage({
 
             <article className='parent'>
                 <ArticleContent>
-                    {data.publishedAt ? (
-                        <p className="eyebrow article-meta">
-                            {categoryTitle}
-                            <span aria-hidden="true"> · </span>
-                            <time dateTime={dayjs(data.publishedAt).tz('Europe/Malta').format('YYYY-MM-DD')}>
-                                {dayjs(data.publishedAt).tz('Europe/Malta').format('D MMMM YYYY')}
-                            </time>
-                        </p>
-                    ) : null}
                     <RichText data={data.content} />
                 </ArticleContent>
             </article>
