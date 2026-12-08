@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import styles from './footer.module.css'
-import type { NavLink, NormalizedFooter } from '@/lib/utils/normalize/globals'
-import { venueName } from '@/lib/fixtures/venues'
+import type { NormalizedFooter } from '@/lib/utils/normalize/globals'
 
 const DEFAULT_FOOTER: NormalizedFooter = {
   clubName: 'La Salle Handball Club',
@@ -19,22 +18,8 @@ const DEFAULT_FOOTER: NormalizedFooter = {
   copyright: `© ${new Date().getFullYear()} - La Salle Handball Club`,
 }
 
-const Footer: React.FC<{ data?: NormalizedFooter; sections?: NavLink[] }> = ({ data, sections = [] }) => {
+const Footer: React.FC<{ data?: NormalizedFooter }> = ({ data }) => {
   const d = data ?? DEFAULT_FOOTER
-  // Social links fall back to the club's accounts when Footer settings leave them empty.
-  const social = {
-    facebook: d.social.facebook || DEFAULT_FOOTER.social.facebook,
-    instagram: d.social.instagram || DEFAULT_FOOTER.social.instagram,
-    tiktok: d.social.tiktok || DEFAULT_FOOTER.social.tiktok,
-  }
-  // Main site sections (from the header menu) first, then the footer's own links, without repeats.
-  const seen = new Set<string>()
-  const links = [...sections, ...d.menuLinks].filter((l) => {
-    if (!l.href || seen.has(l.href)) return false
-    seen.add(l.href)
-    return true
-  })
-  const homeVenue = venueName('USH')
   const phoneHref = d.contact.phone ? `tel:${d.contact.phone.replace(/\s+/g, '')}` : null
 
   return (
@@ -46,11 +31,11 @@ const Footer: React.FC<{ data?: NormalizedFooter; sections?: NavLink[] }> = ({ d
             {d.tagline ? <div>{d.tagline}</div> : null}
 
             <ul className={styles.socialLinks}>
-              {social.facebook ? (
+              {d.social.facebook ? (
                 <li>
                   <a
                     className={styles.fbIcon}
-                    href={social.facebook}
+                    href={d.social.facebook}
                     rel="noopener noreferrer"
                     target="_blank"
                     aria-label="La Salle Handball on Facebook (opens in a new tab)"
@@ -60,11 +45,11 @@ const Footer: React.FC<{ data?: NormalizedFooter; sections?: NavLink[] }> = ({ d
                   </a>
                 </li>
               ) : null}
-              {social.instagram ? (
+              {d.social.instagram ? (
                 <li>
                   <a
                     className={styles.instaIcon}
-                    href={social.instagram}
+                    href={d.social.instagram}
                     rel="noopener noreferrer"
                     target="_blank"
                     aria-label="La Salle Handball on Instagram (opens in a new tab)"
@@ -74,11 +59,11 @@ const Footer: React.FC<{ data?: NormalizedFooter; sections?: NavLink[] }> = ({ d
                   </a>
                 </li>
               ) : null}
-              {social.tiktok ? (
+              {d.social.tiktok ? (
                 <li>
                   <a
                     className={styles.tiktokIcon}
-                    href={social.tiktok}
+                    href={d.social.tiktok}
                     rel="noopener noreferrer"
                     target="_blank"
                     aria-label="La Salle Handball on TikTok (opens in a new tab)"
@@ -91,12 +76,12 @@ const Footer: React.FC<{ data?: NormalizedFooter; sections?: NavLink[] }> = ({ d
             </ul>
           </div>
 
-          {links.length > 0 ? (
+          {d.menuLinks.length > 0 ? (
             <div className={`${styles.fc30} ${styles.fcFlex} ${styles.fcWs}`}>
-              <div className={styles.footerTitle}>Explore</div>
+              <div className={styles.footerTitle}>Quick Links</div>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                {links.map((l) => (
-                  <li key={l.href} className="fInfo">
+                {d.menuLinks.map((l) => (
+                  <li key={l.label} className="fInfo">
                     <Link
                       href={l.href}
                       {...(l.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -117,7 +102,6 @@ const Footer: React.FC<{ data?: NormalizedFooter; sections?: NavLink[] }> = ({ d
             {phoneHref && d.contact.phone ? (
               <div className="fInfo"><a href={phoneHref}>{d.contact.phone}</a></div>
             ) : null}
-            {homeVenue ? <div className="fInfo">Home games: {homeVenue}</div> : null}
           </div>
         </div>
       </div>
