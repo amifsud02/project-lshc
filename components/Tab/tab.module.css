@@ -7,7 +7,7 @@
 
 .title {
   font-weight: 900;
-  font-size: 16px;
+  font-size: var(--text-base);
   text-transform: uppercase;
   margin-bottom: 20px;
 }
@@ -29,7 +29,7 @@
   margin-right: 30px;
   padding-bottom: 5px;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: var(--text-xs);
   text-transform: uppercase;
   font-weight: 500;
   color: var(--color-ink);

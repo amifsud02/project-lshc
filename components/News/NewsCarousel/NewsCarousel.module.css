@@ -13,8 +13,10 @@
 
 .title {
   margin: 0;
-  font-size: 24px;
-  font-weight: 800;
+  font-size: var(--text-section);
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--heading-tracking);
+  line-height: var(--heading-leading);
   text-transform: uppercase;
 }
 
@@ -25,7 +27,7 @@
 }
 
 .viewAll {
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -51,7 +53,7 @@
 .arrow:hover:not(:disabled) {
   background: var(--color-club);
   border-color: var(--color-club);
-  color: #fff;
+  color: var(--color-white);
 }
 
 .arrow:disabled {

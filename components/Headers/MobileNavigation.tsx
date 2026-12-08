@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import styles from './Mobile.module.css';
@@ -70,6 +70,9 @@ export const MobileNavbar = ({
         setIsOpen(false);
     }, [pathname])
 
+    const headerRef = useRef<HTMLElement>(null);
+    const toggleRef = useRef<HTMLButtonElement>(null);
+
     useEffect(() => {
         if (isOpen) {
             document.documentElement.style.overflowY = 'hidden';
@@ -79,9 +82,45 @@ export const MobileNavbar = ({
         }
     }, [isOpen])
 
+    // While the menu is open: move focus into it, keep Tab inside the header,
+    // and close on Escape, handing focus back to the toggle.
+    useEffect(() => {
+        if (!isOpen) return;
+        const header = headerRef.current;
+        if (!header) return;
+        const focusables = () =>
+            Array.from(header.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'))
+                .filter((el) => el.offsetParent !== null);
+
+        const first = header.querySelector<HTMLElement>('nav a[href], nav button');
+        first?.focus();
+
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                setIsOpen(false);
+                toggleRef.current?.focus();
+                return;
+            }
+            if (e.key !== 'Tab') return;
+            const items = focusables();
+            if (items.length === 0) return;
+            const firstItem = items[0];
+            const lastItem = items[items.length - 1];
+            if (e.shiftKey && document.activeElement === firstItem) {
+                e.preventDefault();
+                lastItem.focus();
+            } else if (!e.shiftKey && document.activeElement === lastItem) {
+                e.preventDefault();
+                firstItem.focus();
+            }
+        };
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
+    }, [isOpen])
+
     return (
         <>
-            <header className={`${styles.nav__wrapper} ${isOpen && styles.nav__bg}`}>
+            <header ref={headerRef} className={`${styles.nav__wrapper} ${isOpen && styles.nav__bg}`}>
                 <div className={styles.navbar}>
 
                     <div className={styles.nav__top}>
@@ -92,18 +131,20 @@ export const MobileNavbar = ({
                             {ACCOUNTS_ENABLED ? <AccountIcon isAuthed={isAuthed} /> : null}
                             {shopEnabled ? <CartIcon /> : null}
                             <button
+                                ref={toggleRef}
                                 type="button"
                                 aria-label={isOpen ? 'Close menu' : 'Open menu'}
                                 aria-expanded={isOpen}
+                                aria-controls="mobile-menu"
                                 onClick={() => setIsOpen(!isOpen)}
-                                style={{ display: 'flex', background: 'none', border: 0, padding: 0, cursor: 'pointer' }}
+                                className={styles.menuToggle}
                             >
                                 {isOpen ? <X color='white' size={28} /> : <Menu color='white' size={28} />}
                             </button>
                         </div>
                     </div>
 
-                    <nav className={`${styles.nav__menu} ${styles.accordion} ${isOpen && styles.nav__open}`}>
+                    <nav id="mobile-menu" aria-label="Main" className={`${styles.nav__menu} ${styles.accordion} ${isOpen && styles.nav__open}`}>
                         {
                             isOpen && (
                                 <Accordion transition transitionTimeout={250}>

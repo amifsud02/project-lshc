@@ -59,7 +59,7 @@
   height: 34px;
   border-radius: 50%;
   background: var(--color-club);
-  color: #fff;
+  color: var(--color-white);
   font-weight: 800;
 }
 .block-steps__title { margin: 4px 0 0; font-size: var(--text-lg); font-weight: 800; color: var(--color-ink); }
@@ -74,13 +74,13 @@
   gap: 24px;
   padding: 32px clamp(20px, 4vw, 44px);
 }
-.block-cta--navy { background: var(--gradient-brand, var(--color-club)); color: #fff; }
+.block-cta--navy { background: var(--gradient-brand, var(--color-club)); color: var(--color-white); }
 .block-cta--light { background: var(--color-accent-tint); color: var(--color-ink); border: 1px solid var(--color-rule-soft); }
 .block-cta__text { flex: 1 1 340px; min-width: 0; }
 .block-cta__heading { margin: 0 0 8px; font-size: var(--text-2xl); font-weight: 800; line-height: var(--leading-tight); color: inherit; }
 .block-cta__body { margin: 0; max-width: 60ch; line-height: var(--leading-body); opacity: 0.9; }
 .block-cta__actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.block-cta--navy .block-cta__ghost { color: #fff; border-color: rgba(255, 255, 255, 0.7); }
+.block-cta--navy .block-cta__ghost { color: var(--color-white); border-color: rgba(255, 255, 255, 0.7); }
 .block-cta--navy .block-cta__ghost:hover { background: rgba(255, 255, 255, 0.12); }
 
 /* Image and text */

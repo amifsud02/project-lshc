@@ -7,8 +7,10 @@
 }
 
 .sectionTitle {
-  font-size: 20px;
-  font-weight: 800;
+  font-size: var(--text-section);
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--heading-tracking);
+  line-height: var(--heading-leading);
   text-transform: uppercase;
 }
 .tableWrapper:first-of-type {
@@ -32,9 +34,9 @@
 }
 
 .tableHeaderRow {
-  background: var(--gradient);
+  background: var(--gradient-band);
   color: white;
-  font-size: 12px;
+  font-size: var(--text-xs);
   letter-spacing: 0.05em;
   font-weight: 800;
   text-transform: uppercase;
@@ -66,7 +68,7 @@
   padding: 15px 10px;
   min-width: 35px;
   font-weight: 600;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 /* Columns: Pos, Team, GP, W, D, L, GD, Pts. Phones keep GP, GD and Pts. */

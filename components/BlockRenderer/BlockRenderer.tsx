@@ -339,7 +339,7 @@ const PlayerGridAdapter = async ({
   const { fallbackImageUrl } = await getGeneralGlobal()
 
   return (
-    <section className="parent" style={{ padding: '2rem 0' }}>
+    <section className="parent" style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
       {heading ? <h2 className="title">{heading}</h2> : null}
       <ul className={playerCardStyles.playerGrid}>
         {docs.map((p: any) => (
@@ -427,7 +427,7 @@ const FixtureListAdapter = async ({
   }
 
   return (
-    <section className="parent" style={{ padding: '2rem 0' }}>
+    <section className="parent" style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
       {showTitle ? <h2 className="title">{title ?? 'Fixtures'}</h2> : null}
       {docs.length === 0 ? (
         <p style={{ color: '#666' }}>No fixtures found.</p>
@@ -464,7 +464,7 @@ const StandingsAdapter = async ({
   if (title) normalized.title = title
 
   return (
-    <section className="parent" style={{ padding: '2rem 0' }}>
+    <section className="parent" style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
       <Standings showTitle={showTitle ?? true} data={normalized} />
     </section>
   )

@@ -56,14 +56,11 @@
   }
 }
 
-*::-webkit-scrollbar {
-  display: none;
-}
 
 html,
 body {
   font-family: var(--font-manrope), sans-serif;
-  background-color: var(--background-color);
+  background-color: var(--color-canvas);
   max-width: 100%;
   /* clip, not hidden: hidden makes body a scroll container, which stops position: sticky working. */
   overflow-x: hidden;
@@ -72,9 +69,36 @@ body {
   position: relative;
 }
 
-main {
+.site-shell {
   min-height: 100vh;
   overflow-y: hidden;
+}
+
+/* The skip target takes focus programmatically; it needs no ring of its own. */
+#main-content:focus {
+  outline: none;
+}
+
+/* Hidden until focused, then pinned top-left above the header (WCAG 2.4.1). */
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 1000;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-paper);
+  color: var(--color-club);
+  font-weight: 700;
+  border-radius: 4px;
+  box-shadow: var(--shadow-pop);
+  transform: translateY(-200%);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 2px solid var(--color-club);
+  outline-offset: 2px;
 }
 
 @layer base {
@@ -86,10 +110,6 @@ main {
 
 select > * {
   cursor: pointer;
-}
-
-body::-webkit-scrollbar {
-  display: none;
 }
 
 .numbers {
@@ -122,15 +142,7 @@ body::-webkit-scrollbar {
       rgba(0, 13, 36, 0.83) 100%
     ),
     url("../../public/la-salle-hero.jpg") no-repeat center;
-  filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#01296f",endColorstr="#000d24",GradientType=1);
   background-size: cover;
-}
-
-.title {
-  font-weight: 900;
-  font-size: 16px;
-  text-transform: uppercase;
-  margin-bottom: 20px;
 }
 
 .carousel-image-container{
@@ -176,7 +188,7 @@ body::-webkit-scrollbar {
 
 .control-arrow {
   top: 0;
-  color: #fff;
+  color: var(--color-white);
   font-size: 26px;
   bottom: 0;
   margin-top: 0;
@@ -198,8 +210,8 @@ body::-webkit-scrollbar {
   padding: 8px 0;
   width: 250px;
   border-radius: 0;
-  color: #fff;
-  font-size: 12px;
+  color: var(--color-white);
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 
@@ -209,18 +221,20 @@ body::-webkit-scrollbar {
 .parent {
   display: flex;
   flex-direction: column;
-  width: 100%; /* Change to 100% to make it full-width by default */
-  max-width: 1280px;
-  margin: 25px auto; /* Change to 0 auto to center the container horizontally */
-  padding: 15px; /* Optional padding to add some space inside the container */
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 25px auto;
+  /* Horizontal padding is the site gutter: keep it when overriding vertical padding. */
+  padding: 15px var(--container-gutter);
 }
 
 .title {
-  font-weight: 900;
-  font-size: 1.15rem;
-  text-transform: uppercase;
   margin-bottom: 20px;
-  letter-spacing: 0.05em;
+  font-size: var(--text-section);
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--heading-tracking);
+  line-height: var(--heading-leading);
+  text-transform: uppercase;
 }
 
 .category {
@@ -234,7 +248,7 @@ body::-webkit-scrollbar {
   margin-right: 30px;
   padding-bottom: 5px;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: var(--text-xs);
   text-transform: uppercase;
   font-weight: 500;
   color: var(--color-ink);
@@ -297,10 +311,10 @@ body::-webkit-scrollbar {
   width: 64px;
   height: 64px;
   margin: 8px;
-  border: 8px solid var(--accent-color);
+  border: 8px solid var(--color-club);
   border-radius: 50%;
   animation: lds-ring 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-  border-color: var(--accent-color) transparent transparent transparent;
+  border-color: var(--color-club) transparent transparent transparent;
 }
 .lds-ring div:nth-child(1) {
   animation-delay: -0.45s;
@@ -324,12 +338,14 @@ body::-webkit-scrollbar {
   color: white;
 }
 
-.position-titles{
-  color: var(--secondary-color);
-  font-size: 1.2rem;
-  font-weight: 600;
-  font-style: italic;
+
+.position-titles {
   padding-top: 15px;
+  color: var(--color-ink);
+  font-size: var(--text-lg);
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--heading-tracking);
+  text-transform: uppercase;
 }
 
 .playercard-showcase{
@@ -489,13 +505,13 @@ body::-webkit-scrollbar {
   line-height: 1.75rem;
   border-radius: 0.25rem;
   text-decoration: none;
-  color: var(--primary-color);
+  color: var(--color-paper);
 }
 
 .show-counter .countdown {
   font-family: var(--font-manrope), sans-serif !important;
-  background-color: var(--primary-color);
-  color: var(--accent-color);
+  background-color: var(--color-paper);
+  color: var(--color-club);
   height: 40px;
   width: 40px;
 
@@ -518,7 +534,7 @@ body::-webkit-scrollbar {
 }
 
 .show-counter .countdown > span {
-  color: var(--primary-color);
+  color: var(--color-paper);
   text-transform: uppercase;
   font-size: 0.75rem;
   line-height: 1rem;
@@ -542,8 +558,10 @@ body::-webkit-scrollbar {
   ---break---
 */
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: var(--font-sans);
+  /* Point at the Manrope variable from next/font directly: --font-sans: var(--font-sans)
+     was a self-reference, which made every var(--font-sans) invalid. */
+  --font-heading: var(--font-manrope), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: var(--font-manrope), system-ui, -apple-system, 'Segoe UI', sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -582,6 +600,44 @@ body::-webkit-scrollbar {
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+  Club theme: one source for Tailwind utilities and for var(--…) in CSS.
+
+  Tailwind's theme layer is declared after the tokens' base layer, so any name
+  defined in both places is won by Tailwind. Names that Tailwind also uses
+  (font sizes, easing, breakpoints) therefore live here, not in tokens.css.
+  `static` makes Tailwind always emit them, since CSS modules read them too.
+*/
+@theme static {
+  /* Type scale: text-xs … text-5xl, plus text-md and text-section. */
+  --text-xs: 0.75rem;      /* 12px, the minimum for any text */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-md: 0.96875rem;   /* 15.5px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: 1.5rem;      /* 24px */
+  --text-3xl: 1.875rem;    /* 30px */
+  --text-4xl: 2.25rem;     /* 36px */
+  --text-5xl: 3rem;        /* 48px */
+  --text-section: clamp(1.25rem, 1rem + 1vw, 1.5rem);  /* section titles: 20px on phones, 24px from ~800px */
+
+  /* Breakpoints: use these four for new media queries (sm/md/lg/xl in Tailwind). */
+  --breakpoint-sm: 40rem;  /* 640px */
+  --breakpoint-md: 48rem;  /* 768px */
+  --breakpoint-lg: 64rem;  /* 1024px */
+  --breakpoint-xl: 80rem;  /* 1280px */
+
+  /* Club colours as Tailwind colours: bg-club, text-ink, border-rule, ... */
+  --color-ink: #000d24;     /* deepest navy: headings, dark panels */
+  --color-club: #01296f;    /* club navy: buttons, links, focus */
+  --color-canvas: #f5f5f5;  /* page background */
+  --color-paper: #ffffff;   /* cards, inputs */
+  --color-rule: #dfe1e6;    /* section dividers */
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 /*
   ---break---
@@ -655,4 +711,12 @@ body::-webkit-scrollbar {
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+}
+/* Category and date line above an article's body. */
+.eyebrow.article-meta {
+  max-width: 808px;
+  margin: 0 auto var(--space-6);
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+  color: var(--color-text-muted);
 }

@@ -15,7 +15,7 @@ const DISPLAY_TZ = 'Europe/Malta'
 
 const formatDateTime = (iso: string) => {
   const d = dayjs(iso).tz(DISPLAY_TZ)
-  return { date: d.format('D MMMM YYYY'), time: d.format('HH:mm') }
+  return { date: d.format('D MMMM YYYY'), time: d.format('HH:mm'), iso: d.format() }
 }
 
 const Fixtures = ({
@@ -41,7 +41,7 @@ const Fixtures = ({
       )}
       <div className={styles.matchWrapper}>
         {data.map((fixture) => {
-          const { date, time } = formatDateTime(fixture.startDate)
+          const { date, time, iso } = formatDateTime(fixture.startDate)
           return (
             <div className={styles.matchContent} key={fixture.id}>
               <div className={styles.match}>
@@ -62,7 +62,7 @@ const Fixtures = ({
 
                 <div className={styles.matchDetails}>
                   <div>
-                    <div className={`${styles.matchDate} numbers`}>{date}</div>
+                    <time dateTime={iso} className={`${styles.matchDate} numbers`}>{date}</time>
                     <div className={styles.matchType}>
                       <h4>{fixture.competition?.name ?? ''}</h4>
                     </div>

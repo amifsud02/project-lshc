@@ -1,20 +1,27 @@
 # Design system
 
-One set of tokens and primitives shared by every page. Two files, both imported once from `app/(app)/globals.css`:
+One set of tokens and primitives shared by every page. New UI is built with **Tailwind + shadcn** (`components/ui`), reading the club tokens below. Existing CSS modules and `ui.css` primitives are migrated as each page is redesigned.
 
 | File | What it holds |
 | --- | --- |
-| `app/(app)/styles/tokens.css` | Colour, type, spacing, radius, shadow and motion variables on `:root`. |
+| `app/(app)/globals.css` → `@theme static` | The Tailwind theme: core club colours (`ink`, `club`, `canvas`, `paper`, `rule`), the type scale (`--text-xs` … `--text-5xl`, `--text-md`, `--text-section`), the four breakpoints and `--ease-out`. These generate Tailwind classes (`bg-club`, `text-ink`, `text-section`, `md:`) and are also read as `var(--…)` from CSS. |
+| `app/(app)/styles/tokens.css` | Everything else on `:root`: secondary colours, text and line colours, status colours, focus rings, heading style, spacing, shadows, control heights, layout widths. |
 | `app/(app)/styles/ui.css` | Reusable classes: buttons, fields, checks, choice cards, cards, alerts, badges, headings, steps. |
+
+Why the split: Tailwind's theme layer loads after the tokens, so a name defined in both places is always won by Tailwind. Any name Tailwind also uses (font sizes, easing, breakpoints, colours you want as classes) must be defined once, in `@theme static`.
 
 A living reference renders every primitive at `/styleguide` (not indexed, not linked from the nav).
 
 ## Rules
 
-- **Read colours from tokens.** Use `var(--color-accent)`, never `#01296f`. This applies to CSS modules too.
+- **Read colours from tokens.** Use `var(--color-club)` (or `bg-club` in Tailwind), never `#01296f`. This applies to CSS modules too. Note `--color-accent` is shadcn's pale grey, not the club navy. For white text or icons on dark or photo backgrounds use `var(--color-white)`.
+- **Font sizes come from the scale.** `var(--text-xs)` … `var(--text-5xl)` (12, 14, 16, 18, 20, 24, 30, 36, 48px) plus `--text-md` (15.5px). Nothing below 12px.
+- **Breakpoints:** 640, 768, 1024 and 1280px (`sm`, `md`, `lg`, `xl`). Use only these in new media queries.
+- **Layout:** sections sit in `.parent` (max `--container-max`, side gutter `--container-gutter`). When overriding its padding, set `paddingTop`/`paddingBottom` only so the gutter stays and edges line up.
 - **Compose, don't fork.** A page stylesheet (`shop.css`, `auth.css`, `account.css`, `nursery.css`) holds only what is specific to that page. If you need a button, field or alert, use the primitive.
 - **Forms are friendly.** Sentence-case 14px labels, 48px rounded white inputs, a navy focus ring, hints and errors under the field, and an `(optional)` marker via `.field__optional` rather than asterisks.
-- **Headings are sentence case.** Tracked uppercase is reserved for the storefront kickers and the global `.title` on the home page.
+- **Headings are uppercase: it is the club style.** Every uppercase heading uses `--heading-weight` (800), `--heading-tracking` (0.02em) and `--heading-leading`. Section titles use `.title` or `font-size: var(--text-section)` (20px on phones, 24px on desktop). Body copy, buttons and form labels stay in sentence case.
+- **Accessibility basics:** text at least 12px and 4.5:1 contrast; icon-only links and buttons need an `aria-label`; touch targets at least 44px; never hide scrollbars on the page itself; anything that moves on its own needs a pause control and must respect `prefers-reduced-motion`.
 - **Legacy variables** (`--accent-color`, `--secondary-color`, `--shop-*`) still resolve but should not be used in new code.
 
 ## Primitives at a glance
