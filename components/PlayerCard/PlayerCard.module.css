@@ -40,7 +40,7 @@
 }
 
 .playerFirstName {
-    font-size: 18px;
+    font-size: var(--text-lg);
     font-weight: 300;
 }
 
@@ -107,7 +107,7 @@
     }
 
     .playerLastName {
-        font-size: 18px;
+        font-size: var(--text-lg);
         overflow-wrap: anywhere;
     }
 }

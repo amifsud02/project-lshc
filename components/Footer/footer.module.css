@@ -1,10 +1,9 @@
 .footer
 {
-    background: var(--gradient);
+    background: var(--gradient-band);
     background: -moz-linear-gradient(to right,rgba(1,41,111,1) 0%, rgba(0,13,36, 1) 100%);
     background: -webkit-linear-gradient(to right,rgba(1,41,111,1) 0%, rgba(0,13,36, 1) 100%);
     background: linear-gradient(to right,rgba(1,41,111,1) 0%, rgba(0,13,36,1) 100%);
-    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#01296f",endColorstr="#000d24",GradientType=1);
     background-size: cover;
     padding: 75px 0;
     color: white;
@@ -67,8 +66,8 @@
     align-items: flex-start;
     margin: 0 auto;
     padding: 25px 0;   
-    color: #999999;
-    font-size: 14px;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
     letter-spacing: .0em;
 }
 

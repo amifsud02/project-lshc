@@ -1,6 +1,6 @@
 .page {
   background: #0e1b36;
-  color: #fff;
+  color: var(--color-white);
   /* Clears the fixed site header. */
   padding: 140px 0 96px;
 }
@@ -45,7 +45,7 @@
   justify-content: center;
   width: 32px;
   background: #004170;
-  color: #fff;
+  color: var(--color-white);
 }
 
 .countValue {
@@ -60,7 +60,7 @@
 .description {
   font-size: 15px;
   line-height: 1.6;
-  color: #fff;
+  color: var(--color-white);
 }
 
 .overline {
@@ -104,6 +104,6 @@
   }
 
   .description {
-    font-size: 16px;
+    font-size: var(--text-base);
   }
 }

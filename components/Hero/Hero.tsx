@@ -1,6 +1,8 @@
 "use client"
 
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { Pause, Play } from "lucide-react";
 import styles from "./Hero.module.css";
 import Slider from "react-slick";
 import { RichText } from "@payloadcms/richtext-lexical/react";
@@ -45,6 +47,24 @@ const HeroSection = ({
   // react-slick stacks cloned slides vertically when it is asked to loop a
   // single slide, so only enable looping/autoplay/dots with 2+ slides
   const hasMultiple = resolvedSlides.length > 1;
+  const sliderRef = useRef<Slider>(null);
+  const [paused, setPaused] = useState(false);
+
+  // Respect the OS "reduce motion" setting: start paused, and let the
+  // visitor press play if they want the slideshow (WCAG 2.2.2).
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      sliderRef.current?.slickPause();
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs with a browser setting on mount
+      setPaused(true);
+    }
+  }, []);
+
+  const togglePlay = () => {
+    if (paused) sliderRef.current?.slickPlay();
+    else sliderRef.current?.slickPause();
+    setPaused(!paused);
+  };
 
   const settings = {
     dots: hasMultiple,
@@ -54,6 +74,8 @@ const HeroSection = ({
     slidesToScroll: 1,
     autoplay: hasMultiple,
     autoplaySpeed: 4000,
+    pauseOnHover: true,
+    pauseOnFocus: true,
     arrows: false,
   };
   const resolvedSocial: Required<HeroSocial> = {
@@ -64,7 +86,7 @@ const HeroSection = ({
 
   return (
     <section className={styles.hero} style={{ position: 'relative', overflow: 'hidden' }}>
-      <Slider {...settings}>
+      <Slider ref={sliderRef} {...settings}>
         {resolvedSlides.map((slide, i) => (
           <div key={i}>
             {/* react-slick overwrites the direct child's inline style, so the
@@ -103,7 +125,7 @@ const HeroSection = ({
             )}
             <ul className={styles.socialLinks}>
                 <li>
-                    <a className={styles.fbIcon} href={resolvedSocial.facebook} rel="noopener noreferrer" target="_blank">
+                    <a className={styles.fbIcon} href={resolvedSocial.facebook} rel="noopener noreferrer" target="_blank" aria-label="La Salle Handball on Facebook (opens in a new tab)">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         aria-hidden="true"
@@ -121,7 +143,7 @@ const HeroSection = ({
                     </a>
                   </li>
                 <li>
-                    <a className={styles.instaIcon} href={resolvedSocial.instagram} rel="noopener noreferrer" target="_blank">
+                    <a className={styles.instaIcon} href={resolvedSocial.instagram} rel="noopener noreferrer" target="_blank" aria-label="La Salle Handball on Instagram (opens in a new tab)">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         aria-hidden="true"
@@ -144,7 +166,7 @@ const HeroSection = ({
                     </a>
                   </li>
                 <li>
-                    <a className={styles.tiktokIcon} href={resolvedSocial.tiktok} rel="noopener noreferrer" target="_blank">
+                    <a className={styles.tiktokIcon} href={resolvedSocial.tiktok} rel="noopener noreferrer" target="_blank" aria-label="La Salle Handball on TikTok (opens in a new tab)">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         aria-hidden="true"
@@ -165,6 +187,16 @@ const HeroSection = ({
           </div>
         </div>
       </div>
+      {hasMultiple ? (
+        <button
+          type="button"
+          className={styles.playToggle}
+          onClick={togglePlay}
+          aria-label={paused ? "Play slideshow" : "Pause slideshow"}
+        >
+          {paused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
+        </button>
+      ) : null}
     </section>
   );
 };

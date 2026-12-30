@@ -120,5 +120,5 @@ export const NewsTitle = styled.h3`
     font-family: var(--font-manrope), sans-serif;
     font-weight: 700;
     text-transform: uppercase;
-    color: var(--secondary-color);
+    color: var(--color-ink);
 `

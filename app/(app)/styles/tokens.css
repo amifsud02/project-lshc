@@ -10,17 +10,19 @@
 
 :root {
   /* ---- Brand colour ---- */
-  --color-ink: #000d24;            /* deepest navy: headings, dark panels */
+  /* --color-ink is defined in the Tailwind theme (globals.css). */
   /* Not --color-accent: the shadcn theme in globals.css owns that name. */
-  --color-club: #01296f;           /* club navy: buttons, links, focus */
+  /* --color-club is defined in the Tailwind theme (globals.css). */
   --color-accent-hover: #0a3a8f;
   --color-accent-soft: rgba(1, 41, 111, 0.07);
   --color-accent-tint: rgba(1, 41, 111, 0.04);
   --gradient-brand: linear-gradient(95deg, #01296f 10%, #000d24 90%);
+  --gradient-band: linear-gradient(to right, #01296f, #000d24);   /* footer, standings header */
 
   /* ---- Surfaces ---- */
-  --color-canvas: #f5f5f5;         /* page background */
-  --color-paper: #ffffff;          /* cards, inputs */
+  /* --color-canvas is defined in the Tailwind theme (globals.css). */
+  /* --color-paper is defined in the Tailwind theme (globals.css). */
+  --color-white: #ffffff;          /* text and icons on dark or photo backgrounds */
   --color-paper-soft: #f8f9fb;     /* subtle inset panels */
 
   /* ---- Text ---- */
@@ -29,7 +31,7 @@
   --color-faint: #8a93a6;          /* placeholders, optional markers */
 
   /* ---- Lines ---- */
-  --color-rule: #dfe1e6;           /* section dividers */
+  /* --color-rule is defined in the Tailwind theme (globals.css). */
   --color-rule-soft: #ebecef;      /* card borders, row dividers */
   --color-input-border: #cdd3dd;         /* input and choice borders */
   --color-border-hover: #a3acbd;
@@ -51,15 +53,18 @@
 
   /* ---- Type ---- */
   --font-sans: var(--font-manrope), system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --text-xs: 12px;
-  --text-sm: 13px;
-  --text-base: 14.5px;
-  --text-md: 15.5px;
-  --text-lg: 17px;
-  --text-xl: 20px;
-  --text-2xl: 24px;
-  --text-3xl: 30px;
+  /* Font sizes (--text-xs … --text-5xl, --text-md, --text-section) live in
+     the Tailwind theme in globals.css, so Tailwind classes and var(--text-*)
+     in CSS share one scale: 12 / 14 / 15.5 / 16 / 18 / 20 / 24 / 30 / 36 / 48px. */
   --leading-tight: 1.3;
+
+  /* ---- Headings ----
+     Uppercase is the club's heading style. Every uppercase heading uses
+     these three values so weight and tracking match across the site.
+     Body copy, buttons and form labels stay in sentence case. */
+  --heading-weight: 800;
+  --heading-tracking: 0.02em;
+  --heading-leading: 1.15;
   --leading-body: 1.65;
 
   /* ---- Spacing ---- */
@@ -83,13 +88,14 @@
   --control-height-sm: 36px;
 
   /* ---- Motion ---- */
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* --ease-out lives in the Tailwind theme in globals.css. */
   --duration-fast: 0.15s;
   --duration-base: 0.2s;
   --duration-slow: 0.4s;
 
   /* ---- Layout ---- */
   --container-max: 1280px;
+  --container-gutter: 16px;        /* side padding of .parent; every section lines up on it */
   --measure-form: 720px;
   --measure-prose: 820px;
 
@@ -98,7 +104,7 @@
   --primary-color: var(--color-paper);
   --secondary-color: var(--color-ink);
   --accent-color: var(--color-club);
-  --gradient: linear-gradient(to right, var(--color-club), var(--color-ink));
+  --gradient: var(--gradient-band);
   --shop-ink: var(--color-ink);
   --shop-accent: var(--color-club);
   --shop-paper: var(--color-paper);

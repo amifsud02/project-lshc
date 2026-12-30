@@ -68,7 +68,7 @@
 .navLink {
     position: relative;
     padding: 12px 0;
-    color: #fff;
+    color: var(--color-white);
     font-size: 15px;
     font-weight: 500;
     white-space: nowrap;
@@ -81,7 +81,7 @@
     right: 0;
     bottom: 4px;
     height: 2px;
-    background: #fff;
+    background: var(--color-white);
     transform: scaleX(0);
     transform-origin: bottom right;
     transition: transform 0.25s ease-out;
@@ -97,7 +97,7 @@
 
 .navLink:focus-visible,
 .chevronBtn:focus-visible {
-    outline: 2px solid #fff;
+    outline: 2px solid var(--color-white);
     outline-offset: 4px;
 }
 
@@ -118,7 +118,7 @@
 
 .chevronBtn:hover,
 .chevronOpen {
-    color: #fff;
+    color: var(--color-white);
 }
 
 .chevronOpen {
@@ -154,11 +154,11 @@
     align-items: center;
     height: 36px;
     padding: 0 16px;
-    border: 2px solid #fff;
+    border: 2px solid var(--color-white);
     border-radius: 0;
-    background: #fff;
+    background: var(--color-white);
     color: var(--color-club);
-    font-size: 14px;
+    font-size: var(--text-sm);
     font-weight: 600;
     white-space: nowrap;
     transition: background-color var(--duration-base) ease, color var(--duration-base) ease;
@@ -166,23 +166,23 @@
 
 .button:hover {
     background: transparent;
-    color: #fff;
+    color: var(--color-white);
 }
 
 .buttonOutline {
     background: transparent;
-    color: #fff;
+    color: var(--color-white);
     border-color: rgba(255, 255, 255, 0.6);
 }
 
 .buttonOutline:hover {
-    background: #fff;
+    background: var(--color-white);
     color: var(--color-club);
-    border-color: #fff;
+    border-color: var(--color-white);
 }
 
 .button:focus-visible {
-    outline: 2px solid #fff;
+    outline: 2px solid var(--color-white);
     outline-offset: 3px;
 }
 

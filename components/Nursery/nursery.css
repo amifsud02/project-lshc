@@ -11,7 +11,7 @@
 .nursery__lede {
   font-size: 16.5px;
   line-height: 1.7;
-  color: #32384a;
+  color: var(--color-text);
 }
 
 .nursery__lede a { color: var(--color-club); font-weight: 600; }
@@ -27,7 +27,7 @@
   align-items: center;
   margin: 28px 0 0;
   padding: 22px 24px;
-  background: #fff;
+  background: var(--color-white);
   border: 1px solid var(--color-rule-soft);
   box-shadow: var(--shadow-card);
 }
@@ -35,7 +35,7 @@
 .nursery__cta-copy {
   flex: 1 1 260px;
   margin: 0;
-  color: #32384a;
+  color: var(--color-text);
   font-size: 15px;
   line-height: 1.6;
 }
@@ -43,10 +43,10 @@
 .nursery__closed {
   margin: 28px 0 0;
   padding: 18px 20px;
-  background: #fff;
+  background: var(--color-white);
   border: 1px solid var(--color-rule-soft);
   border-left: 4px solid var(--color-text-muted);
-  color: #32384a;
+  color: var(--color-text);
   line-height: 1.6;
 }
 
@@ -54,7 +54,7 @@
 
 .nursery__group {
   margin-bottom: 16px;
-  background: #fff;
+  background: var(--color-white);
   border: 1px solid var(--color-rule-soft);
   overflow: hidden;
 }
@@ -78,7 +78,7 @@
 
 .nursery__group-years {
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 500;
 }
 
@@ -87,7 +87,7 @@
   padding: 2px 8px;
   background: rgba(194, 52, 52, 0.1);
   color: var(--color-danger);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 700;
 }
 
@@ -95,7 +95,7 @@
   width: 100%;
   border-collapse: collapse;
   font-size: 15px;
-  color: #32384a;
+  color: var(--color-text);
 }
 
 .nursery__sessions td {
@@ -118,7 +118,7 @@
 .nursery__group-note {
   margin: 0;
   padding: 12px 18px;
-  font-size: 14px;
+  font-size: var(--text-sm);
   line-height: 1.55;
   color: var(--color-text-muted);
   background: var(--color-paper-soft);
@@ -138,7 +138,7 @@
 
 .nursery__venue {
   padding: 18px 20px;
-  background: #fff;
+  background: var(--color-white);
   border: 1px solid var(--color-rule-soft);
 }
 
@@ -157,16 +157,16 @@
   margin: 6px 0 0;
   font-size: 15px;
   line-height: 1.55;
-  color: #32384a;
+  color: var(--color-text);
 }
 
-.nursery__venue-notes { color: var(--color-text-muted); font-size: 14px; }
+.nursery__venue-notes { color: var(--color-text-muted); font-size: var(--text-sm); }
 
 .nursery__venue-map {
   display: inline-block;
   margin-top: 10px;
   color: var(--color-club);
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -180,13 +180,13 @@
 
 .nursery__fee {
   padding: 20px;
-  background: #fff;
+  background: var(--color-white);
   border: 1px solid var(--color-rule-soft);
 }
 
 .nursery__fee-price {
   font-family: var(--font-sans);
-  font-size: 30px;
+  font-size: var(--text-3xl);
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -205,7 +205,7 @@
   margin-top: 44px;
   padding-top: 24px;
   border-top: 1px solid var(--color-rule);
-  color: #32384a;
+  color: var(--color-text);
   font-size: 15px;
   line-height: 1.7;
 }
@@ -279,12 +279,12 @@
 .nursery-notice {
   padding: 40px 44px 44px;
   background: var(--gradient-brand, var(--color-club));
-  color: #fff;
+  color: var(--color-white);
 }
 
 .nursery-notice__tag {
   margin: 0 0 12px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -319,12 +319,12 @@
 
 .nursery-notice .btn--ghost {
   border-color: rgba(255, 255, 255, 0.6);
-  color: #fff;
+  color: var(--color-white);
 }
 
 .nursery-notice .btn--ghost:hover:not(:disabled) {
-  border-color: #fff;
-  background: #fff;
+  border-color: var(--color-white);
+  background: var(--color-white);
   color: var(--color-club);
 }
 
@@ -358,7 +358,7 @@
   margin-bottom: 12px;
   border: 1px solid var(--color-rule-soft);
   background: var(--color-paper);
-  font-size: 14px;
+  font-size: var(--text-sm);
   line-height: 1.6;
   color: var(--color-text);
 }
@@ -383,15 +383,15 @@
   max-width: 620px;
   margin: 0 auto;
   padding: 0 0 72px;
-  font-size: 15.5px;
+  font-size: var(--text-md);
   line-height: 1.7;
-  color: #32384a;
+  color: var(--color-text);
 }
 
 .nursery-submitted h2 {
   margin: 0 0 12px;
   font-family: var(--font-sans);
-  font-size: 24px;
+  font-size: var(--text-2xl);
   font-weight: 800;
   letter-spacing: -0.01em;
   color: var(--color-ink);
@@ -407,13 +407,13 @@
 
 .nursery-submitted a { color: var(--color-club); font-weight: 600; }
 .nursery-submitted a.btn { color: var(--color-club); }
-.nursery-submitted a.btn:hover { color: #fff; }
+.nursery-submitted a.btn:hover { color: var(--color-white); }
 
 .nursery-submitted__ref {
   display: inline-block;
   margin: 6px 0 20px;
   padding: 8px 14px;
-  background: #fff;
+  background: var(--color-white);
   border: 1.5px solid var(--color-input-border);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 15px;
@@ -424,7 +424,7 @@
 .nursery-submitted__bank {
   margin: 24px 0;
   padding: 20px 22px;
-  background: #fff;
+  background: var(--color-white);
   border: 1px solid var(--color-rule-soft);
   box-shadow: var(--shadow-card);
 }
