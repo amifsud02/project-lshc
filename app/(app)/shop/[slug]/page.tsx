@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { Check, Home, ChevronRight, Lock, ShieldCheck, Store, Truck } from 'lucide-react'
 import PageHeader from '@/components/PageHeader/PageHeader'
@@ -67,6 +67,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   await requireShopCatalogueAccess()
   const { slug } = await params
   const product = await getProductBySlug(slug)
+  if (product?.type === 'ticket') redirect(`/tickets/${product.slug}`)
   if (!product || !product.active) notFound()
 
   const included = product.unitTemplates.filter((t) => t.productId !== product.id)

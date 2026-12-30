@@ -19,6 +19,7 @@
     "convert-media-to-webp": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/convert-media-to-webp.ts",
     "seed-guides": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-guides.ts",
     "seed-site-pages": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-site-pages.ts",
+    "seed-events": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-events.ts",
     "seed-squads": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-squads.ts"
   },
   "dependencies": {

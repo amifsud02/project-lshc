@@ -5,7 +5,7 @@ import { combinations, normalizeVariantOptions, rowOptions, variantTitle } from 
  * Keeps a product's variants consistent on save:
  * - with "Create missing variants" ticked, adds a row for every combination not yet listed;
  * - every row must use values from the option lists, and no combination may repeat;
- * - only single products have variants, and products with variants can't be bundled
+ * - only single products and event tickets have variants, and products with variants can't be bundled
  *   (bundle and membership contents are picked without a variant).
  */
 export const productVariants: CollectionBeforeChangeHook = async ({ data, req }) => {
@@ -24,7 +24,7 @@ export const productVariants: CollectionBeforeChangeHook = async ({ data, req })
   }
 
   const variants: any[] = Array.isArray(data.variants) ? data.variants : []
-  if (variants.length && data.type !== 'single') throw new APIError('Only single products can have variants. Remove the variants or change the type.', 400)
+  if (variants.length && data.type !== 'single' && data.type !== 'ticket') throw new APIError('Only single products and event tickets can have variants. Remove the variants or change the type.', 400)
   if (variants.length && !options.length) throw new APIError('Variants need at least one option (e.g. Size) with its values.', 400)
 
   const seen = new Set<string>()

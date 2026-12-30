@@ -90,7 +90,7 @@ export const MobileNavbar = ({
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 16, color: '#fff' }}>
                             {ACCOUNTS_ENABLED ? <AccountIcon isAuthed={isAuthed} /> : null}
-                            {shopEnabled ? <CartIcon /> : null}
+                            <CartIcon always={shopEnabled} />
                             <button
                                 type="button"
                                 aria-label={isOpen ? 'Close menu' : 'Open menu'}

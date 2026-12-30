@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import {
+  listEvents,
   listFixtures,
   listGalleries,
   listNewsCategories,
@@ -23,6 +24,7 @@ const STATIC_ROUTES: ContentEntry[] = [
   '/news/gallery',
   '/tv',
   '/fixtures',
+  '/events',
   '/teams/men-first-team/all',
   '/teams/women-first-team/all',
   '/teams/u21-mens-team/all',
@@ -31,7 +33,7 @@ const STATIC_ROUTES: ContentEntry[] = [
 
 const priorityFor = (path: string): number => {
   if (path === '/') return 1
-  if (['/news', '/tv', '/fixtures', '/academy', '/contact', '/shop', '/memberships'].includes(path)) return 0.9
+  if (['/news', '/tv', '/fixtures', '/events', '/academy', '/contact', '/shop', '/memberships'].includes(path)) return 0.9
   if (path.startsWith('/news/') || path.startsWith('/tv/')) return 0.7
   if (path.startsWith('/fixtures/') || path.startsWith('/players/')) return 0.6
   return 0.5
@@ -48,6 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     listGalleries(),
     listVideos(),
     listFixtures(),
+    listEvents(),
     listPlayers(),
     shopIsPublic ? listProducts() : Promise.resolve([]),
   ])

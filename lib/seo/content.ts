@@ -119,7 +119,12 @@ export async function listUpcomingFixtures(limit = 10): Promise<UpcomingFixture[
     })
 }
 
+export async function listEvents(): Promise<ContentEntry[]> {
+  const docs = await list('events', { select: { slug: true, updatedAt: true } })
+  return docs.filter((d) => d.slug).map((d) => ({ path: paths.event(d.slug), lastModified: d.updatedAt }))
+}
+
 export async function listProducts(): Promise<ContentEntry[]> {
-  const docs = await list('products', { where: { active: { equals: true } }, select: { slug: true, updatedAt: true } })
+  const docs = await list('products', { where: { and: [{ active: { equals: true } }, { type: { not_equals: 'ticket' } }] }, select: { slug: true, updatedAt: true } })
   return docs.filter((d) => d.slug).map((d) => ({ path: paths.product(d.slug), lastModified: d.updatedAt }))
 }

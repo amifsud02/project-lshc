@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { ArrowRight, Lock, Store, Tag, Truck, X } from 'lucide-react'
+import { ArrowRight, Lock, Store, Tag, Ticket, Truck, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -11,7 +11,7 @@ import { Separator } from '@/components/ui/separator'
 import { useCart } from '@/lib/shop/cart'
 import { usePriceSync } from '@/lib/shop/usePriceSync'
 import PriceChanges from '@/components/Shop/PriceChanges'
-import { formatPrice, isValidPhone, itemTotal, type CartItem } from '@/lib/shop/types'
+import { formatPrice, handoverUnits, isTicket, isValidPhone, itemTotal, type CartItem } from '@/lib/shop/types'
 import type { ShopSettings } from '@/lib/shop/settings'
 import { quote, type CouponTerms, type StoreRules } from '@/lib/shop/pricing'
 import { cn } from '@/lib/utils'
@@ -22,12 +22,14 @@ type Props = {
   defaults: { email: string; firstName: string; lastName: string; phone: string }
   shop: ShopSettings
   rules: StoreRules
+  /** False while the shop is hidden and only event tickets are sold. */
+  shopOpen: boolean
 }
 
 const emptySubscribe = () => () => {}
 const NO_ITEMS: CartItem[] = []
 
-export default function CheckoutView({ defaults, shop, rules }: Props) {
+export default function CheckoutView({ defaults, shop, rules, shopOpen }: Props) {
   // Render cart-dependent UI only after hydration so server/client markup match
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -56,11 +58,14 @@ export default function CheckoutView({ defaults, shop, rules }: Props) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const units = items.reduce((sum, item) => sum + item.quantity, 0)
-  const priced = quote({ rules, subtotal, units, country, optionId, coupon, formatPrice })
+  const priced = quote({ rules, subtotal, units, toHandOver: handoverUnits(items), country, optionId, coupon, formatPrice })
   const option = priced.selected
   const method = option?.method ?? 'collect'
   const deliveryFee = priced.shipping
   const total = priced.total
+  const hasTickets = items.some(isTicket)
+  // Tickets only: nothing to collect or deliver.
+  const ticketsOnly = method === 'ticket'
   const priceChanges = usePriceSync(mounted)
 
   const started = useRef(false)
@@ -80,10 +85,10 @@ export default function CheckoutView({ defaults, shop, rules }: Props) {
           </p>
           <h2 className="text-xl font-semibold">Your cart is empty</h2>
           <p className="text-muted-foreground">
-            Add club kit or merchandise to get started.
+            {shopOpen ? 'Add club kit or merchandise to get started.' : 'Pick your tickets on the event’s page to get started.'}
           </p>
-          <Button render={<Link href="/shop" />} className="mt-3">
-            Back to shop
+          <Button render={<Link href={shopOpen ? '/shop' : '/events'} />} className="mt-3">
+            {shopOpen ? 'Back to shop' : 'See club events'}
           </Button>
         </CardContent>
       </Card>
@@ -99,7 +104,9 @@ export default function CheckoutView({ defaults, shop, rules }: Props) {
         : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
           ? 'Please enter a valid email address.'
           : !isValidPhone(phone)
-            ? 'Please enter a valid mobile number, so we can arrange the handover.'
+            ? ticketsOnly
+              ? 'Please enter a valid mobile number, in case the event changes.'
+              : 'Please enter a valid mobile number, so we can arrange the handover.'
             : method === 'deliver' && (!address.addressLine1.trim() || !address.locality.trim())
               ? 'Please enter the delivery address and locality.'
               : !acceptTerms
@@ -181,15 +188,24 @@ export default function CheckoutView({ defaults, shop, rules }: Props) {
               {field('first-name', 'First name', <Input id="first-name" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />)}
               {field('last-name', 'Last name', <Input id="last-name" autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} />)}
             </div>
-            {field('email', 'Email', <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />, 'Your receipt goes here.')}
-            {field('mobile', 'Mobile', <Input id="mobile" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />, 'Only used to arrange collection or delivery.')}
+            {field('email', 'Email', <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />, ticketsOnly ? 'Your tickets are confirmed here.' : 'Your receipt goes here.')}
+            {field('mobile', 'Mobile', <Input id="mobile" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />, ticketsOnly ? 'Only used if something about the event changes.' : 'Only used to arrange collection or delivery.')}
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="flex flex-col gap-4">
             <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">2 · How you&apos;ll get it</p>
-            {rules.countries.length > 1 && (
+            {ticketsOnly && (
+              <div className="flex items-start gap-3 border border-primary p-4 ring-1 ring-primary">
+                <Ticket className="mt-0.5 size-4 shrink-0 text-primary" />
+                <span className="flex flex-col gap-0.5">
+                  <span className="text-sm font-semibold">Tickets by email</span>
+                  <span className="text-sm text-muted-foreground">Nothing to collect. Show the confirmation email or give your name at the door.</span>
+                </span>
+              </div>
+            )}
+            {!ticketsOnly && rules.countries.length > 1 && (
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="country">Country</Label>
                 <select
@@ -210,7 +226,7 @@ export default function CheckoutView({ defaults, shop, rules }: Props) {
                 </select>
               </div>
             )}
-            {priced.options.length === 0 ? (
+            {ticketsOnly ? null : priced.options.length === 0 ? (
               <p role="alert" className="bg-destructive/10 px-3 py-2 text-sm text-destructive">
                 Sorry, we don&apos;t ship to this country yet.
               </p>
@@ -266,7 +282,7 @@ export default function CheckoutView({ defaults, shop, rules }: Props) {
                 maxLength={500}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="e.g. Collecting for my daughter, U14 girls"
+                placeholder={ticketsOnly ? 'e.g. We’d like to sit with the Borg family' : 'e.g. Collecting for my daughter, U14 girls'}
                 className="w-full border border-input bg-background px-2.5 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               />,
               undefined,
@@ -370,8 +386,14 @@ export default function CheckoutView({ defaults, shop, rules }: Props) {
                 className="mt-0.5 size-4 accent-primary"
               />
               <span>
-                I agree to the {link(shop.termsUrl, 'terms of sale')} and {link(shop.privacyUrl, 'privacy policy')}, and understand
-                that personalised items can&apos;t be returned. <span className="text-destructive">*</span>
+                I agree to the {link(shop.termsUrl, 'terms of sale')} and {link(shop.privacyUrl, 'privacy policy')}, and understand that{' '}
+                {[
+                  ticketsOnly ? '' : "personalised items can't be returned",
+                  hasTickets ? 'event tickets are for a set date, so the 14-day right to cancel doesn’t cover them' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' and that ')}
+                . <span className="text-destructive">*</span>
               </span>
             </label>
             <label className="flex cursor-pointer items-start gap-2.5 text-sm text-muted-foreground">

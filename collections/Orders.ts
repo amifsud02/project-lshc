@@ -177,6 +177,7 @@ export const Orders: CollectionConfig = {
               options: [
                 { label: 'Collect at the club', value: 'collect' },
                 { label: 'Delivery', value: 'deliver' },
+                { label: 'Event tickets only', value: 'ticket' },
               ],
             },
             {
@@ -236,6 +237,13 @@ export const Orders: CollectionConfig = {
               ],
             },
             { name: 'product', type: 'relationship', relationTo: 'products' },
+            {
+              name: 'event',
+              type: 'relationship',
+              relationTo: 'events',
+              index: true,
+              admin: { readOnly: true, condition: (_, siblingData) => Boolean(siblingData?.event), description: 'The event this ticket is for.' },
+            },
             {
               name: 'bundleParentLineId',
               type: 'text',

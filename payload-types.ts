@@ -74,6 +74,7 @@ export interface Config {
     competitions: Competition;
     teams: Team;
     fixtures: Fixture;
+    events: Event;
     standings: Standing;
     players: Player;
     news: News;
@@ -114,6 +115,7 @@ export interface Config {
     competitions: CompetitionsSelect<false> | CompetitionsSelect<true>;
     teams: TeamsSelect<false> | TeamsSelect<true>;
     fixtures: FixturesSelect<false> | FixturesSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
     standings: StandingsSelect<false> | StandingsSelect<true>;
     players: PlayersSelect<false> | PlayersSelect<true>;
     news: NewsSelect<false> | NewsSelect<true>;
@@ -309,6 +311,7 @@ export interface Page {
         | RichTextBlock
         | NewsSectionBlock
         | FixtureListBlock
+        | EventsSectionBlock
         | StandingsBlock
         | PlayerGridBlock
         | CarouselBlock
@@ -552,6 +555,333 @@ export interface Team {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EventsSectionBlock".
+ */
+export interface EventsSectionBlock {
+  heading?: string | null;
+  intro?: string | null;
+  layout?: ('cards' | 'list') | null;
+  source?: ('upcoming' | 'chosen') | null;
+  /**
+   * In the order shown. Each one disappears once it is over.
+   */
+  events?: (string | Event)[] | null;
+  /**
+   * Leave empty for every type.
+   */
+  categories?: ('nursery' | 'coaching' | 'administrative' | 'social' | 'other')[] | null;
+  onlyWithTickets?: boolean | null;
+  limit?: number | null;
+  showViewAll?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'eventsSection';
+}
+/**
+ * The club calendar shown at /events and in "Events" blocks. Matches come from Fixtures.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: string;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  category: 'nursery' | 'coaching' | 'administrative' | 'social' | 'other';
+  /**
+   * Postponed and cancelled events stay on the calendar, marked, and stop selling tickets.
+   */
+  status: 'scheduled' | 'postponed' | 'cancelled';
+  dateStatus: 'fixed' | 'tentative';
+  /**
+   * Shown instead of a day until the date is fixed. The year is added for you. Leave empty to show only the month.
+   */
+  dateLabel?: string | null;
+  /**
+   * For a tentative date, a best guess: it sets the event’s place in the calendar.
+   */
+  startDate: string;
+  /**
+   * Only if it runs over several days.
+   */
+  endDate?: string | null;
+  startTime?: string | null;
+  endTime?: string | null;
+  /**
+   * One of the club’s usual venues.
+   */
+  venue?: (string | null) | Venue;
+  /**
+   * Used when no venue is picked.
+   */
+  location?: string | null;
+  image?: (string | null) | Media;
+  /**
+   * One or two sentences, shown in lists and search results.
+   */
+  summary?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  tickets: {
+    mode: 'none' | 'online' | 'free' | 'external';
+    /**
+     * A product of type "Event ticket", holding the prices, how many are left and any question asked per ticket (e.g. a food preference). Use Variants for Adult and Child tickets. Press + to create it here.
+     */
+    product?: (string | null) | Product;
+    /**
+     * Empty: straight away.
+     */
+    salesStart?: string | null;
+    /**
+     * Empty: when the event starts.
+     */
+    salesEnd?: string | null;
+    url?: string | null;
+    buttonLabel?: string | null;
+    /**
+     * Shown by the tickets, e.g. "Children under 3 don’t need a ticket."
+     */
+    note?: string | null;
+  };
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "venues".
+ */
+export interface Venue {
+  id: string;
+  /**
+   * As it should appear to parents, e.g. "De La Salle College Gym".
+   */
+  name: string;
+  locality?: string | null;
+  mapUrl?: string | null;
+  address?: string | null;
+  /**
+   * Parking, which entrance to use, and anything else parents ask about.
+   */
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products".
+ */
+export interface Product {
+  id: string;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Event tickets are sold from their event, not from the shop. Link them under Events → Tickets.
+   */
+  type: 'single' | 'bundle' | 'membership' | 'ticket';
+  active?: boolean | null;
+  /**
+   * How many are left. Leave empty if you don't track stock, or track it per variant or per size below.
+   */
+  stock?: number | null;
+  preorder?: {
+    /**
+     * Lets people order while out of stock.
+     */
+    enabled?: boolean | null;
+    dispatchDate?: string | null;
+  };
+  /**
+   * Price in cents (e.g. 2500 = €25.00). For bundles and memberships this is the price the customer pays for everything included.
+   */
+  price: number;
+  /**
+   * Each member covered is asked for their name, mobile number and email at checkout. Anything in "Included products" is added to the order alongside the membership.
+   */
+  membership?: {
+    /**
+     * e.g. "2026/2027"
+     */
+    season?: string | null;
+    /**
+     * 1 for a single membership, 2 for a couple.
+     */
+    membersCovered?: number | null;
+    /**
+     * The Rypple plan this membership is sold as. Payment is taken by Rypple and each member gets a Rypple account and digital card. An active membership is checked against the plan on save: price and members covered must match, and any size question on an included product must only offer sizes Rypple has. Products included with the plan that nothing here asks about get a picker per member.
+     */
+    membrsPlanId?: number | null;
+  };
+  image?: (string | null) | Media;
+  /**
+   * More photos (back, on-body, details), shown as thumbnails under the main image.
+   */
+  gallery?: (string | Media)[] | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Information the customer must fill in per unit. On single products, one set per product unit. On bundles, one set per bundle unit (asked in addition to each child product's own fields).
+   */
+  customFields?:
+    | {
+        /**
+         * Machine key, e.g. firstName
+         */
+        name: string;
+        label: string;
+        kind: 'text' | 'email' | 'phone' | 'select';
+        required?: boolean | null;
+        /**
+         * e.g. 12 for a name on a shirt.
+         */
+        maxLength?: number | null;
+        /**
+         * Added when filled in, e.g. 500 = €5.00 for printing.
+         */
+        surcharge?: number | null;
+        /**
+         * Asked on the product page; the item can't be returned.
+         */
+        personalised?: boolean | null;
+        options?:
+          | {
+              value: string;
+              label: string;
+              /**
+               * Left in stock. Empty if you don't track it.
+               */
+              stock?: number | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  variantOptions?:
+    | {
+        name: string;
+        /**
+         * Type a value and press Enter, e.g. S, M, L. Shown to buyers in this order.
+         */
+        values: string[];
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Adds a row for every combination of the options above that is not listed yet.
+   */
+  generateVariants?: boolean | null;
+  /**
+   * One row per version sold. Untick Active to stop selling one without losing its stock count.
+   */
+  variants?:
+    | {
+        /**
+         * Value of the product's option 1, e.g. M
+         */
+        option1?: string | null;
+        /**
+         * Value of the product's option 2, e.g. M
+         */
+        option2?: string | null;
+        /**
+         * Value of the product's option 3, e.g. M
+         */
+        option3?: string | null;
+        sku?: string | null;
+        /**
+         * Cents. Leave empty to use the product price.
+         */
+        price?: number | null;
+        /**
+         * Left in stock. Empty if you don't track it.
+         */
+        stock?: number | null;
+        /**
+         * Shown when this variant is picked.
+         */
+        image?: (string | null) | Media;
+        active?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Products that make up this bundle, or that come with this membership. On a membership a row can instead be a choice, e.g. a T-shirt or a hoodie: each member picks one when buying.
+   */
+  bundleItems?:
+    | {
+        kind?: ('product' | 'choice') | null;
+        product?: (string | null) | Product;
+        /**
+         * Each member picks one of these, then answers its own questions (e.g. a size).
+         */
+        choices?: (string | Product)[] | null;
+        /**
+         * Shown above the choice on the membership form. Leave empty to list the products.
+         */
+        label?: string | null;
+        /**
+         * On a membership, one per member covered (e.g. 2 on a couple membership).
+         */
+        quantity: number;
+        id?: string | null;
+      }[]
+    | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "StandingsBlock".
  */
 export interface StandingsBlock {
@@ -663,7 +993,16 @@ export interface TabBlock {
     | {
         label: string;
         content?:
-          (RichTextBlock | AdSlotBlock | CarouselBlock | FixtureListBlock | StandingsBlock | PlayerGridBlock)[] | null;
+          | (
+              | RichTextBlock
+              | AdSlotBlock
+              | CarouselBlock
+              | FixtureListBlock
+              | EventsSectionBlock
+              | StandingsBlock
+              | PlayerGridBlock
+            )[]
+          | null;
         id?: string | null;
       }[]
     | null;
@@ -1359,191 +1698,6 @@ export interface Video {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "products".
- */
-export interface Product {
-  id: string;
-  title: string;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  type: 'single' | 'bundle' | 'membership';
-  active?: boolean | null;
-  /**
-   * How many are left. Leave empty if you don't track stock, or track it per variant or per size below.
-   */
-  stock?: number | null;
-  preorder?: {
-    /**
-     * Lets people order while out of stock.
-     */
-    enabled?: boolean | null;
-    dispatchDate?: string | null;
-  };
-  /**
-   * Price in cents (e.g. 2500 = €25.00). For bundles and memberships this is the price the customer pays for everything included.
-   */
-  price: number;
-  /**
-   * Each member covered is asked for their name, mobile number and email at checkout. Anything in "Included products" is added to the order alongside the membership.
-   */
-  membership?: {
-    /**
-     * e.g. "2026/2027"
-     */
-    season?: string | null;
-    /**
-     * 1 for a single membership, 2 for a couple.
-     */
-    membersCovered?: number | null;
-    /**
-     * The Rypple plan this membership is sold as. Payment is taken by Rypple and each member gets a Rypple account and digital card. An active membership is checked against the plan on save: price and members covered must match, and any size question on an included product must only offer sizes Rypple has. Products included with the plan that nothing here asks about get a picker per member.
-     */
-    membrsPlanId?: number | null;
-  };
-  image?: (string | null) | Media;
-  /**
-   * More photos (back, on-body, details), shown as thumbnails under the main image.
-   */
-  gallery?: (string | Media)[] | null;
-  description?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Information the customer must fill in per unit. On single products, one set per product unit. On bundles, one set per bundle unit (asked in addition to each child product's own fields).
-   */
-  customFields?:
-    | {
-        /**
-         * Machine key, e.g. firstName
-         */
-        name: string;
-        label: string;
-        kind: 'text' | 'email' | 'phone' | 'select';
-        required?: boolean | null;
-        /**
-         * e.g. 12 for a name on a shirt.
-         */
-        maxLength?: number | null;
-        /**
-         * Added when filled in, e.g. 500 = €5.00 for printing.
-         */
-        surcharge?: number | null;
-        /**
-         * Asked on the product page; the item can't be returned.
-         */
-        personalised?: boolean | null;
-        options?:
-          | {
-              value: string;
-              label: string;
-              /**
-               * Left in stock. Empty if you don't track it.
-               */
-              stock?: number | null;
-              id?: string | null;
-            }[]
-          | null;
-        id?: string | null;
-      }[]
-    | null;
-  variantOptions?:
-    | {
-        name: string;
-        /**
-         * Type a value and press Enter, e.g. S, M, L. Shown to buyers in this order.
-         */
-        values: string[];
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Adds a row for every combination of the options above that is not listed yet.
-   */
-  generateVariants?: boolean | null;
-  /**
-   * One row per version sold. Untick Active to stop selling one without losing its stock count.
-   */
-  variants?:
-    | {
-        /**
-         * Value of the product's option 1, e.g. M
-         */
-        option1?: string | null;
-        /**
-         * Value of the product's option 2, e.g. M
-         */
-        option2?: string | null;
-        /**
-         * Value of the product's option 3, e.g. M
-         */
-        option3?: string | null;
-        sku?: string | null;
-        /**
-         * Cents. Leave empty to use the product price.
-         */
-        price?: number | null;
-        /**
-         * Left in stock. Empty if you don't track it.
-         */
-        stock?: number | null;
-        /**
-         * Shown when this variant is picked.
-         */
-        image?: (string | null) | Media;
-        active?: boolean | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Products that make up this bundle, or that come with this membership. On a membership a row can instead be a choice, e.g. a T-shirt or a hoodie: each member picks one when buying.
-   */
-  bundleItems?:
-    | {
-        kind?: ('product' | 'choice') | null;
-        product?: (string | null) | Product;
-        /**
-         * Each member picks one of these, then answers its own questions (e.g. a size).
-         */
-        choices?: (string | Product)[] | null;
-        /**
-         * Shown above the choice on the membership form. Leave empty to list the products.
-         */
-        label?: string | null;
-        /**
-         * On a membership, one per member covered (e.g. 2 on a couple membership).
-         */
-        quantity: number;
-        id?: string | null;
-      }[]
-    | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "orders".
  */
 export interface Order {
@@ -1574,7 +1728,7 @@ export interface Order {
    * How the buyer gets the order, chosen at checkout.
    */
   fulfilment?: {
-    method?: ('collect' | 'deliver') | null;
+    method?: ('collect' | 'deliver' | 'ticket') | null;
     /**
      * As the buyer saw it, e.g. "Standard delivery".
      */
@@ -1602,6 +1756,10 @@ export interface Order {
     sku?: string | null;
     variantId?: string | null;
     product?: (string | null) | Product;
+    /**
+     * The event this ticket is for.
+     */
+    event?: (string | null) | Event;
     /**
      * Set when this line was expanded from a bundle cart line.
      */
@@ -1778,26 +1936,6 @@ export interface Promotion {
    * How long it stays hidden for a visitor who closes it or clicks the button.
    */
   snoozeDays?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "venues".
- */
-export interface Venue {
-  id: string;
-  /**
-   * As it should appear to parents, e.g. "De La Salle College Gym".
-   */
-  name: string;
-  locality?: string | null;
-  mapUrl?: string | null;
-  address?: string | null;
-  /**
-   * Parking, which entrance to use, and anything else parents ask about.
-   */
-  notes?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3085,6 +3223,10 @@ export interface PayloadLockedDocument {
         value: string | Fixture;
       } | null)
     | ({
+        relationTo: 'events';
+        value: string | Event;
+      } | null)
+    | ({
         relationTo: 'standings';
         value: string | Standing;
       } | null)
@@ -3273,6 +3415,7 @@ export interface PagesSelect<T extends boolean = true> {
         richText?: T | RichTextBlockSelect<T>;
         newsSection?: T | NewsSectionBlockSelect<T>;
         fixtureList?: T | FixtureListBlockSelect<T>;
+        eventsSection?: T | EventsSectionBlockSelect<T>;
         standings?: T | StandingsBlockSelect<T>;
         playerGrid?: T | PlayerGridBlockSelect<T>;
         carousel?: T | CarouselBlockSelect<T>;
@@ -3392,6 +3535,23 @@ export interface FixtureListBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EventsSectionBlock_select".
+ */
+export interface EventsSectionBlockSelect<T extends boolean = true> {
+  heading?: T;
+  intro?: T;
+  layout?: T;
+  source?: T;
+  events?: T;
+  categories?: T;
+  onlyWithTickets?: T;
+  limit?: T;
+  showViewAll?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "StandingsBlock_select".
  */
 export interface StandingsBlockSelect<T extends boolean = true> {
@@ -3503,6 +3663,7 @@ export interface TabBlockSelect<T extends boolean = true> {
               adSlot?: T | AdSlotBlockSelect<T>;
               carousel?: T | CarouselBlockSelect<T>;
               fixtureList?: T | FixtureListBlockSelect<T>;
+              eventsSection?: T | EventsSectionBlockSelect<T>;
               standings?: T | StandingsBlockSelect<T>;
               playerGrid?: T | PlayerGridBlockSelect<T>;
             };
@@ -3785,6 +3946,49 @@ export interface FixturesSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  title?: T;
+  generateSlug?: T;
+  slug?: T;
+  category?: T;
+  status?: T;
+  dateStatus?: T;
+  dateLabel?: T;
+  startDate?: T;
+  endDate?: T;
+  startTime?: T;
+  endTime?: T;
+  venue?: T;
+  location?: T;
+  image?: T;
+  summary?: T;
+  description?: T;
+  tickets?:
+    | T
+    | {
+        mode?: T;
+        product?: T;
+        salesStart?: T;
+        salesEnd?: T;
+        url?: T;
+        buttonLabel?: T;
+        note?: T;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4106,6 +4310,7 @@ export interface OrdersSelect<T extends boolean = true> {
         sku?: T;
         variantId?: T;
         product?: T;
+        event?: T;
         bundleParentLineId?: T;
         membershipSeason?: T;
         quantity?: T;

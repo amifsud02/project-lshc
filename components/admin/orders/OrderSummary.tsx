@@ -85,7 +85,7 @@ export const OrderSummary: UIFieldServerComponent = async ({ data, payload }) =>
         <div style={{ ...card, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
           <div>
             <div style={muted}>{delivering ? 'Deliver to' : 'Handover'}</div>
-            <div style={{ fontWeight: 600 }}>{delivering ? address || 'No address given' : 'Collect at the club'}</div>
+            <div style={{ fontWeight: 600 }}>{delivering ? address || 'No address given' : fulfilment.method === 'ticket' ? 'Event tickets, nothing to hand over' : 'Collect at the club'}</div>
           </div>
           {fulfilment.note && (
             <div>

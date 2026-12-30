@@ -1,9 +1,16 @@
 export type CustomFieldKind = 'text' | 'email' | 'phone' | 'select'
 
-export type ProductType = 'single' | 'bundle' | 'membership'
+export type ProductType = 'single' | 'bundle' | 'membership' | 'ticket'
 
 /** Bundles and memberships both expand into their included products at checkout. */
 export const hasBundleItems = (type: ProductType) => type === 'bundle' || type === 'membership'
+
+/** Tickets are emailed, not handed over, and belong to an event (see lib/events). */
+export const isTicket = (item: { productType: ProductType }) => item.productType === 'ticket'
+
+/** Units in a cart that someone has to collect or have delivered. */
+export const handoverUnits = (items: Pick<CartItem, 'productType' | 'quantity'>[]) =>
+  items.reduce((sum, item) => sum + (isTicket(item) ? 0 : item.quantity), 0)
 
 export type CustomFieldOption = {
   value: string

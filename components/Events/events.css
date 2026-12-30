@@ -1,0 +1,98 @@
+/*
+ * Club calendar: /events, event pages and the Events block. Deliberately quiet: ink on white, with
+ * colour left to the events' own photos and the one button that sells tickets.
+ */
+
+.events-heading { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; text-transform: uppercase; color: var(--color-ink); }
+
+/* ---- Shared by rows and cards ---- */
+.event-date { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-transform: uppercase; white-space: nowrap; color: var(--color-ink); }
+.event-title { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35; text-transform: uppercase; color: var(--color-ink); }
+.event-title a { color: inherit; text-decoration: none; }
+/* The whole event is the link; the ticket button sits on top of it. */
+.event-title a::after { content: ''; position: absolute; inset: 0; }
+:is(.event-row, .event-card):hover .event-title a { text-decoration: underline; text-underline-offset: 4px; }
+.event-title a:focus-visible { outline: none; }
+.event-title a:focus-visible::after { outline: 2px solid var(--color-club); outline-offset: 2px; }
+.event-details { margin: 4px 0 0; font-size: var(--text-md); line-height: 1.5; color: var(--color-text-muted); }
+.event-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 14px; }
+.event-line__price { font-size: var(--text-md); font-weight: 700; color: var(--color-ink); }
+.event-line .btn { position: relative; z-index: 1; min-height: 44px; padding-inline: 20px; }
+
+/* ---- Rows ---- */
+.event-rows { margin: 0; padding: 0 32px; list-style: none; background: var(--color-paper); }
+.event-row { position: relative; display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 24px; align-items: start; padding: 28px 0; }
+.event-row + .event-row { border-top: 1px solid var(--color-rule-soft); }
+.event-row .event-date { line-height: 23px; }
+.event-row__image { position: relative; width: 168px; aspect-ratio: 4 / 3; }
+.event-row__image img, .event-card__image img { object-fit: cover; }
+@media (max-width: 767px) {
+  .event-rows { padding-inline: 18px; }
+  .event-row { grid-template-columns: 64px minmax(0, 1fr); gap: 0 16px; padding: 22px 0; }
+  .event-row .event-date { font-size: 20px; line-height: 22px; white-space: normal; }
+  .event-row .event-date span { display: block; }
+  .event-title { font-size: 16px; }
+  .event-row__image { grid-column: 2; width: 100%; margin-top: 16px; aspect-ratio: 16 / 9; }
+}
+
+/* ---- Cards ---- */
+.event-cards { display: flex; gap: 24px; margin: 0; padding: 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.event-cards::-webkit-scrollbar { display: none; }
+/* Phones swipe, with the next card peeking in, as the news does. */
+.event-card { position: relative; flex: 0 0 78%; min-width: 0; scroll-snap-align: start; }
+.event-card__image { position: relative; aspect-ratio: 4 / 3; margin-bottom: 16px; background: var(--color-paper); }
+.event-card__image .event-date { position: absolute; left: 0; bottom: 0; padding: 12px 16px; font-size: 20px; background: var(--color-paper); }
+.event-card__image .event-date:only-child { inset: 0; display: flex; align-items: flex-end; gap: 0.2em; padding: 18px 20px; font-size: 38px; letter-spacing: -0.04em; }
+.event-title a:focus-visible::after { outline-offset: -2px; }
+@media (min-width: 600px) { .event-card { flex-basis: calc((100% - 24px) / 2); } }
+@media (min-width: 992px) {
+  .event-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); overflow: visible; }
+}
+
+/* ---- Block ---- */
+.events-section { padding-block: 50px; }
+.events-section__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.events-section__all { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--color-ink); }
+.events-section__intro { margin: 0 0 24px; max-width: 68ch; line-height: var(--leading-body); color: var(--color-text); }
+
+/* ---- /events ---- */
+.events-hub { gap: 20px; padding-block: 0 48px; color: var(--color-text); }
+.events-hub .events-heading { margin-bottom: 20px; }
+.events-hub__note { margin: 8px 0 32px; font-size: var(--text-md); }
+.events-hub__note a { font-weight: 600; color: var(--color-club); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---- Event page ---- */
+.parent.event-page { display: grid; gap: 32px; align-items: start; margin-bottom: 0; }
+.event-page__image { display: block; width: 100%; height: auto; }
+.event-page__about { display: flex; flex-direction: column; gap: 16px; max-width: 65ch; min-width: 0; font-size: 17px; line-height: 1.65; color: var(--color-text); }
+.event-page__about p { margin: 0; }
+.event-facts { margin: 0; }
+.event-facts > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--color-rule); }
+.event-facts > div:first-child { border-top: 1px solid var(--color-rule); }
+.event-facts dt { color: var(--color-text-muted); }
+.event-facts__links { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+.event-facts dd { margin: 0; font-weight: 700; color: var(--color-ink); }
+@media (min-width: 992px) {
+  .event-page--tickets { grid-template: auto 1fr / minmax(0, 1fr) 420px; column-gap: 64px; }
+  .event-page--tickets .ticket-box { grid-area: 1 / 2 / 3; }
+  .event-page--image { grid-template-columns: 480px minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 64px; }
+  .event-page--image > * { grid-column: 2; }
+  .event-page--image > .event-page__image { grid-area: 1 / 1 / 4; }
+}
+
+/* ---- Tickets ---- */
+#tickets { scroll-margin-top: 90px; }
+.ticket-box { display: flex; flex-direction: column; gap: 14px; padding: 28px; background: var(--color-paper); }
+.ticket-box__title { margin: 0; font-size: 22px; font-weight: 800; text-transform: uppercase; color: var(--color-ink); }
+.ticket-box__text { margin: 0; line-height: var(--leading-body); color: var(--color-text); white-space: pre-line; }
+@media (max-width: 991px) {
+  .ticket-box { padding: 24px 20px; }
+}
+.ticket-picker { display: flex; flex-direction: column; gap: 14px; }
+.ticket-picker__options { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-rule-soft); }
+.ticket-picker__option { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--color-rule-soft); }
+.ticket-picker__name { margin: 0; font-weight: 700; color: var(--color-ink); }
+.ticket-picker__price { margin: 2px 0 0; color: var(--color-text); font-variant-numeric: tabular-nums; }
+.ticket-picker__left { color: var(--color-warning); font-weight: 600; }
+.ticket-picker__hint, .ticket-picker__secure { margin: 0; font-size: var(--text-sm); line-height: 1.5; color: var(--color-text-muted); }
+.ticket-picker__secure { display: flex; align-items: center; gap: 6px; }

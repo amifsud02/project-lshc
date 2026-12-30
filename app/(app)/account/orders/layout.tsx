@@ -1,6 +1,6 @@
-import { requireShopAccess } from '@/lib/shop/access'
+import { requireCheckoutAccess } from '@/lib/shop/access'
 
 export default async function ShopGateLayout({ children }: { children: React.ReactNode }) {
-  await requireShopAccess()
+  await requireCheckoutAccess()
   return children
 }

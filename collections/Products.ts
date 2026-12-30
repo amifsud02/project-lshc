@@ -37,8 +37,12 @@ export const Products: CollectionConfig = {
         { label: 'Single product', value: 'single' },
         { label: 'Bundle', value: 'bundle' },
         { label: 'Membership', value: 'membership' },
+        { label: 'Event ticket', value: 'ticket' },
       ],
-      admin: { position: 'sidebar' },
+      admin: {
+        position: 'sidebar',
+        description: 'Event tickets are sold from their event, not from the shop. Link them under Events → Tickets.',
+      },
     },
     {
       name: 'active',
@@ -59,7 +63,7 @@ export const Products: CollectionConfig = {
     {
       name: 'preorder',
       type: 'group',
-      admin: { position: 'sidebar', condition: (_, siblingData) => siblingData?.type !== 'membership' },
+      admin: { position: 'sidebar', condition: (_, siblingData) => siblingData?.type !== 'membership' && siblingData?.type !== 'ticket' },
       fields: [
         {
           name: 'enabled',
@@ -210,9 +214,9 @@ export const Products: CollectionConfig = {
       label: 'Variants',
       admin: {
         initCollapsed: true,
-        condition: (_, siblingData) => siblingData?.type === 'single',
+        condition: (_, siblingData) => siblingData?.type === 'single' || siblingData?.type === 'ticket',
         description:
-          'Sell the product in several versions, e.g. sizes and colours, each with its own SKU, price, stock and photo. Buyers pick one on the product page.',
+          'Sell the product in several versions, e.g. sizes and colours, or Adult and Child tickets, each with its own SKU, price, stock and photo. Buyers pick one on the product page.',
       },
       fields: [
         {

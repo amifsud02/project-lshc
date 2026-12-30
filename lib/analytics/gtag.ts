@@ -50,6 +50,7 @@ export function trackEventOnce(key: string, name: string, params: GtagParams = {
 const PRODUCT_TYPE_LABEL: Record<string, string> = {
   membership: 'Membership',
   bundle: 'Bundle',
+  ticket: 'Event ticket',
   item: 'Item',
 }
 

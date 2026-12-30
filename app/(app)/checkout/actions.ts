@@ -8,6 +8,7 @@ import { getProductById } from '@/lib/shop/products'
 import { formatPrice, hasBundleItems, isValidPhone, unitExtras, type CartItem, type CustomFieldDef } from '@/lib/shop/types'
 import { StockDemand } from '@/lib/shop/stock'
 import type { ProductVariant } from '@/lib/shop/variants'
+import { findTicketEvent, hasOnlineTickets } from '@/lib/events/data'
 import { canViewShop } from '@/lib/shop/access'
 import { validateUnit } from '@/lib/shop/validation'
 import { quote, type CouponTerms } from '@/lib/shop/pricing'
@@ -45,7 +46,7 @@ type Result =
  * discount. `createCheckoutSession` checks it again against the real cart.
  */
 export async function checkCoupon(input: { code: string; subtotal: number; email: string }): Promise<{ ok: true; coupon: CouponTerms } | { ok: false; error: string }> {
-  if (!(await canViewShop())) return { ok: false, error: 'The shop is currently unavailable.' }
+  if (!(await canViewShop()) && !(await hasOnlineTickets())) return { ok: false, error: 'The shop is currently unavailable.' }
   const payload = await getPayload({ config })
   const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email ?? '') ? input.email : ''
   return validateCoupon(payload, clean(input.code, 64), { subtotal: Math.max(0, Number(input.subtotal) || 0), email, formatPrice })
@@ -54,9 +55,8 @@ export async function checkCoupon(input: { code: string; subtotal: number; email
 export async function createCheckoutSession(input: Input): Promise<Result> {
   const { items, buyer, consent } = input
 
-  if (!(await canViewShop())) {
-    return { ok: false, error: 'The shop is currently unavailable.' }
-  }
+  // Event tickets are sold even while the shop is hidden; everything else needs the shop (see below).
+  const shopOpen = await canViewShop()
 
   if (!buyer.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyer.email)) {
     return { ok: false, error: 'A valid email is required.' }
@@ -92,6 +92,7 @@ export async function createCheckoutSession(input: Input): Promise<Result> {
     variantId?: string
     variantTitle?: string
     sku?: string
+    event?: string
   }> = []
 
   const stripeLineItems: Array<{
@@ -104,6 +105,8 @@ export async function createCheckoutSession(input: Input): Promise<Result> {
   }> = []
 
   let subtotal = 0
+  // Units to collect or deliver, counted from the products themselves rather than the browser's cart.
+  let toHandOver = 0
   const demand = new StockDemand()
   const stockOf = new Map<string, { stock?: number; preorder?: unknown; customFields: CustomFieldDef[]; variants?: ProductVariant[] }>()
   // Paid extras such as a printed name, charged as their own Stripe lines: "Club Hoodie · Name on back".
@@ -119,9 +122,26 @@ export async function createCheckoutSession(input: Input): Promise<Result> {
   }
 
   for (const item of items) {
+    // The cart comes from the browser: a line must hold exactly as many units as it charges for.
+    if (!Number.isInteger(item.quantity) || item.quantity < 1 || !Array.isArray(item.units)) {
+      return { ok: false, error: 'Something in your cart has changed. Please remove it and add it again.' }
+    }
     const product = await getProductById(item.productId)
     if (!product || !product.active) {
       return { ok: false, error: `"${item.productTitle}" is no longer available.` }
+    }
+
+    let eventId: string | undefined
+    if (product.type === 'ticket') {
+      const event = await findTicketEvent(payload, product)
+      if (event?.tickets.state !== 'open') {
+        return { ok: false, error: `Tickets for "${event?.title ?? product.title}" ${event?.tickets.state === 'sold-out' ? 'are sold out' : "aren't on sale"}. Please remove them from your cart.` }
+      }
+      eventId = event.id
+    } else if (!shopOpen) {
+      return { ok: false, error: `The shop is currently unavailable. Please remove "${product.title}" from your cart.` }
+    } else {
+      toHandOver += item.quantity
     }
 
     stockOf.set(product.id, { stock: product.stock, preorder: product.preorder, customFields: product.customFields, variants: product.variants })
@@ -184,6 +204,9 @@ export async function createCheckoutSession(input: Input): Promise<Result> {
       if (product.variants.length && !variant) {
         return { ok: false, error: `"${product.title}"${item.variantTitle ? ` in ${item.variantTitle}` : ''} is no longer available. Please remove it and choose again.` }
       }
+      if (item.units.length !== item.quantity) {
+        return { ok: false, error: `"${product.title}" has changed since it was added. Please remove it and add it again.` }
+      }
       const price = variant?.price ?? product.price
       const lineName = variant ? `${product.title} — ${variant.title}` : product.title
       for (const unit of item.units) {
@@ -200,6 +223,7 @@ export async function createCheckoutSession(input: Input): Promise<Result> {
           unitPrice: price + extra,
           customFieldValues: unit.values ?? {},
           ...(variant ? { variantId: variant.id, variantTitle: variant.title, sku: variant.sku } : {}),
+          ...(eventId ? { event: eventId } : {}),
         })
       }
       const totalForLine = price * item.quantity
@@ -226,7 +250,7 @@ export async function createCheckoutSession(input: Input): Promise<Result> {
   }
 
   const units = items.reduce((sum, item) => sum + item.quantity, 0)
-  const priced = quote({ rules, subtotal, units, country, optionId: input.fulfilment?.optionId, coupon, formatPrice })
+  const priced = quote({ rules, subtotal, units, toHandOver, country, optionId: input.fulfilment?.optionId, coupon, formatPrice })
   const option = priced.selected
   if (!option) return { ok: false, error: "Sorry, we don't ship to that country." }
   // E.g. free shipping that no longer applies because the cart changed: say so rather than charge more.

@@ -40,6 +40,7 @@ const collectionEditors: Partial<Record<CollectionSlug, Role[]>> = {
   advertisements: ['content-creator'],
   competitions: ['competitions-manager'],
   competitionTypes: ['competitions-manager'],
+  events: ['content-creator', 'shop-manager'],
   fixtures: ['coach', 'competitions-manager'],
   galleries: ['content-creator', 'photographer'],
   'gallery-categories': ['content-creator', 'photographer'],

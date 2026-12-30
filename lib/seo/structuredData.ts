@@ -1,6 +1,8 @@
 // Schema.org JSON-LD builders. Rendered with <JsonLd>, they tell search engines and AI
 // assistants what each page is about: the club, its articles, matches and videos.
-import { absoluteUrl, CLUB_LEGAL_NAME, SITE_URL } from './site'
+import type { ClubEvent } from '@/lib/events/types'
+import { eventSpan } from '@/lib/events/calendar'
+import { absoluteUrl, CLUB_LEGAL_NAME, paths, SITE_URL } from './site'
 
 type Thing = Record<string, unknown>
 
@@ -245,6 +247,45 @@ export function sportsEventJsonLd(match: {
     superEvent: match.competition ? { '@type': 'SportsEvent', name: match.competition } : undefined,
     image: match.image ? [absoluteUrl(match.image)] : undefined,
     organizer: { '@id': ORGANIZATION_ID },
+  })
+}
+
+const OFFER_AVAILABILITY: Partial<Record<ClubEvent['tickets']['state'], string>> = { open: 'InStock', soon: 'PreOrder', 'sold-out': 'SoldOut' }
+
+/** A club event with a fixed date, and its tickets when they're sold here. */
+export function clubEventJsonLd(event: ClubEvent): Thing {
+  const url = absoluteUrl(paths.event(event.slug))
+  const span = eventSpan(event)
+  const { tickets } = event
+  const availability = OFFER_AVAILABILITY[tickets.state]
+  return compact({
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    '@id': `${url}#event`,
+    url,
+    name: event.title,
+    description: event.summary,
+    startDate: span.allDay ? event.startDay : span.start.toISOString(),
+    endDate: span.allDay ? event.endDay : event.endTime ? span.end.toISOString() : undefined,
+    eventStatus: `https://schema.org/${EVENT_STATUS[event.status] ?? 'EventScheduled'}`,
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: event.place ? compact({ '@type': 'Place', name: event.place.name, address: event.place.address ?? event.place.name }) : undefined,
+    image: event.imageUrl ? [absoluteUrl(event.imageUrl)] : undefined,
+    isAccessibleForFree: tickets.state === 'free' || undefined,
+    offers: availability
+      ? tickets.product?.options.map((o) =>
+          compact({
+            '@type': 'Offer',
+            name: o.name,
+            url: `${url}#tickets`,
+            price: (o.price / 100).toFixed(2),
+            priceCurrency: 'EUR',
+            availability: `https://schema.org/${o.left === 0 ? 'SoldOut' : availability}`,
+            validFrom: tickets.opensAt,
+          }),
+        )
+      : undefined,
+    organizer: { '@type': 'SportsOrganization', '@id': ORGANIZATION_ID, name: CLUB_LEGAL_NAME, url: SITE_URL },
   })
 }
 

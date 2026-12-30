@@ -42,7 +42,8 @@ const mediaUrl = (image: any): string | undefined => {
 export async function getActiveProducts(): Promise<ShopProduct[]> {
   const { docs } = await cachedFind({
     collection: 'products',
-    where: { active: { equals: true } },
+    // Tickets are sold from their event's page.
+    where: { and: [{ active: { equals: true } }, { type: { not_equals: 'ticket' } }] },
     depth: 1,
     limit: 200,
     sort: 'title',
@@ -71,12 +72,12 @@ export async function getProductById(id: string): Promise<ShopProduct | null> {
   }
 }
 
-async function mapProduct(doc: any): Promise<ShopProduct> {
+export async function mapProduct(doc: any): Promise<ShopProduct> {
   const type = (doc?.type as ProductType) ?? 'single'
   const ownFields = normalizeCustomFields(doc.customFields)
   const membersCovered = Math.max(1, Number(doc.membership?.membersCovered) || 1)
   const unitTemplates = buildUnitTemplates(doc)
-  const { options: variantOptions, variants } = type === 'single' ? normalizeVariants(doc, mediaUrl) : { options: [], variants: [] }
+  const { options: variantOptions, variants } = type === 'single' || type === 'ticket' ? normalizeVariants(doc, mediaUrl) : { options: [], variants: [] }
 
   return {
     id: String(doc.id),

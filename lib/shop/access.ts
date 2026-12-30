@@ -1,6 +1,7 @@
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { getCurrentUser } from '@/lib/auth/server'
+import { hasOnlineTickets } from '@/lib/events/data'
 import { getGeneralGlobal } from '@/lib/utils/payload/globals'
 
 /** The shop is visible to everyone when set to public, otherwise only to admins. */
@@ -14,6 +15,15 @@ export async function canViewShop(): Promise<boolean> {
 /** Call from a shop route's layout: responds with a 404 when the viewer may not see the shop. */
 export async function requireShopAccess(): Promise<void> {
   if (!(await canViewShop())) notFound()
+}
+
+/**
+ * The cart, checkout and order pages, which event tickets need too: open whenever the shop is,
+ * or when an event sells tickets on this site. Checkout itself refuses shop items to anyone who
+ * can't see the shop.
+ */
+export async function requireCheckoutAccess(): Promise<void> {
+  if (!(await hasOnlineTickets()) && !(await canViewShop())) notFound()
 }
 
 /**

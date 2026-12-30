@@ -8,7 +8,7 @@ export type ShopSettings = {
   privacyUrl?: string
 }
 
-export type FulfilmentMethod = 'collect' | 'deliver'
+export type FulfilmentMethod = 'collect' | 'deliver' | 'ticket'
 
 export const shopSettingsFromPayload = (shop: any): ShopSettings => ({
   collection: {

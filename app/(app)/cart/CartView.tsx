@@ -11,7 +11,7 @@ import { MAX_QUANTITY, useCart } from '@/lib/shop/cart'
 import { quote, type StoreRules } from '@/lib/shop/pricing'
 import { Input } from '@/components/ui/input'
 import { OptionChips, QuantityStepper } from '@/components/Shop/OptionControls'
-import { formatPrice, isPersonalised, isValidPhone, itemTotal, unitExtras } from '@/lib/shop/types'
+import { formatPrice, handoverUnits, isPersonalised, isTicket, isValidPhone, itemTotal, unitExtras } from '@/lib/shop/types'
 import type { CartItem } from '@/lib/shop/types'
 import { UnitForm } from '@/components/Shop/UnitFields'
 import PriceChanges from '@/components/Shop/PriceChanges'
@@ -21,7 +21,7 @@ import { CURRENCY, cartItemsToGa, gaValue, trackEvent } from '@/lib/analytics/gt
 const emptySubscribe = () => () => {}
 const NO_ITEMS: CartItem[] = []
 
-export default function CartView({ rules }: { rules: StoreRules }) {
+export default function CartView({ rules, shopOpen }: { rules: StoreRules; shopOpen: boolean }) {
   // Render cart-dependent UI only after hydration so server/client markup match
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -35,7 +35,7 @@ export default function CartView({ rules }: { rules: StoreRules }) {
   const subtotal = mounted ? savedSubtotal : 0
   const units = items.reduce((sum, item) => sum + item.quantity, 0)
   // Shipping is listed but not chosen yet, so neither it nor its tax is in the total.
-  const preview = quote({ rules, subtotal, units, country: rules.defaultCountry, formatPrice, withShipping: false })
+  const preview = quote({ rules, subtotal, units, toHandOver: handoverUnits(items), country: rules.defaultCountry, formatPrice, withShipping: false })
   const removeItem = useCart((s) => s.removeItem)
   const updateQuantity = useCart((s) => s.updateQuantity)
   const setFieldValue = useCart((s) => s.setFieldValue)
@@ -69,10 +69,12 @@ export default function CartView({ rules }: { rules: StoreRules }) {
           </p>
           <h2 className="text-xl font-semibold">Nothing here yet</h2>
           <p className="text-muted-foreground">
-            Browse the shop to add club kit and merchandise. Memberships are bought from their own page.
+            {shopOpen
+              ? 'Browse the shop to add club kit and merchandise. Memberships are bought from their own page.'
+              : 'Tickets you pick for a club event show up here.'}
           </p>
-          <Button render={<Link href="/shop" />} className="mt-3">
-            Continue shopping
+          <Button render={<Link href={shopOpen ? '/shop' : '/events'} />} className="mt-3">
+            {shopOpen ? 'Continue shopping' : 'See club events'}
           </Button>
         </CardContent>
       </Card>
@@ -222,8 +224,9 @@ function CartLine({
   onQty: (q: number) => void
   onField: (unitIdx: number, field: string, value: string) => void
 }) {
-  const href = `/shop/${item.productSlug}`
-  const kind = item.productType === 'bundle' ? 'Bundle' : 'Item'
+  // A ticket's address leads on to its event (see /tickets/[slug]).
+  const href = isTicket(item) ? `/tickets/${item.productSlug}` : `/shop/${item.productSlug}`
+  const kind = isTicket(item) ? 'Ticket' : item.productType === 'bundle' ? 'Bundle' : 'Item'
   return (
     <Card>
       <CardContent className="flex gap-4">
@@ -261,7 +264,7 @@ function CartLine({
             <span className="font-semibold tabular-nums">{formatPrice(itemTotal(item))}</span>
           </div>
 
-          {item.productType === 'single'
+          {item.productType === 'single' || isTicket(item)
             ? item.units.map((unit, unitIdx) =>
                 unit.customFields.length === 0 ? null : (
                   <div key={unitIdx} className="flex flex-col gap-2">

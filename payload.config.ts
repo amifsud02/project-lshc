@@ -12,6 +12,7 @@ import { Pages } from "./collections/Pages";
 import { CompetitionTypes } from "./collections/CompetitionTypes";
 import { Competitions } from "./collections/Competitions";
 import { Teams } from "./collections/Teams";
+import { Events } from "./collections/Events";
 import { Fixtures } from "./collections/Fixtures";
 import { Standings } from "./collections/Standings";
 import { Players } from "./collections/Players";
@@ -67,6 +68,7 @@ export default buildConfig({
     Competitions,
     Teams,
     Fixtures,
+    Events,
     Standings,
     Players,
     News,

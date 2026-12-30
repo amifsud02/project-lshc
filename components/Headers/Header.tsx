@@ -137,7 +137,7 @@ export function DesktopNavbar({
                 <div className={styles.actions} onMouseEnter={close}>
                     <div className={styles.shopActions}>
                         {ACCOUNTS_ENABLED ? <AccountIcon isAuthed={isAuthed} /> : null}
-                        {shopEnabled ? <CartIcon /> : null}
+                        <CartIcon always={shopEnabled} />
                     </div>
                     <HeaderButtons buttons={buttons} />
                 </div>

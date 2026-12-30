@@ -12,6 +12,9 @@ import { Card, CardContent } from '@/components/ui/card'
 import TrackEvent from '@/components/Analytics/TrackEvent'
 import { toGaItem } from '@/lib/analytics/gtag'
 import { summarizeOrderFor } from '@/lib/shop/orderQuestions'
+import { eventsForOrder } from '@/lib/events/data'
+import { dateText, timeText } from '@/lib/events/types'
+import { canViewShop } from '@/lib/shop/access'
 import { getGeneralGlobal } from '@/lib/utils/payload/globals'
 
 export const metadata = { title: 'Order confirmed' }
@@ -73,9 +76,16 @@ export default async function SuccessPage({ searchParams }: { searchParams: Sear
   // What happens next depends on how the buyer chose to get the order.
   const { shop } = await getGeneralGlobal()
   const fulfilment = order?.fulfilment ?? {}
+  // While the shop is hidden there's only the calendar to go back to.
+  const shopOpen = await canViewShop()
+  const onwards = shopOpen && fulfilment.method !== 'ticket' ? { href: '/shop', label: 'Continue shopping' } : { href: '/events', label: 'See all events' }
+  const events = order ? await eventsForOrder(await getPayload({ config }), order.items ?? []) : []
+  const eventDetails = events.map((e): [string, string] => [e.title, [dateText(e), timeText(e), e.place?.name].filter(Boolean).join(', ')])
   const nextSteps =
     order?.paymentProvider === 'membrs'
       ? 'Your digital membership card arrives by email from Rypple.'
+      : fulfilment.method === 'ticket'
+        ? 'Show the confirmation email or give your name at the door. There is nothing to print or collect.'
       : fulfilment.method === 'deliver'
         ? `We'll deliver to ${[fulfilment.addressLine1, fulfilment.locality].filter(Boolean).join(', ')}${shop.delivery.details ? ` (${shop.delivery.details})` : ''} and email you when it's on its way.`
         : `We'll email you when it's ready to collect${shop.collection.readyIn ? `, usually within ${shop.collection.readyIn}` : ''}. ${shop.collection.details} Bring your order number.`
@@ -132,10 +142,10 @@ export default async function SuccessPage({ searchParams }: { searchParams: Sear
               adjustments={adjustments}
               total={order.total}
               vatIncluded={order.vatIncluded}
-              details={[['What happens next', nextSteps]]}
+              details={[...eventDetails, ['What happens next', nextSteps]]}
               actions={
                 <>
-                  <Button render={<Link href="/shop" />}>Continue shopping</Button>
+                  <Button render={<Link href={onwards.href} />}>{onwards.label}</Button>
                   {ACCOUNTS_ENABLED ? (
                     <Button variant="outline" render={<Link href="/account" />}>
                       View orders
@@ -155,7 +165,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Sear
                   This page updates by itself. Your receipt is emailed to {order?.customerEmail ?? 'you'} once the
                   payment clears.
                 </p>
-                <Button render={<Link href="/shop" />}>Continue shopping</Button>
+                <Button render={<Link href={onwards.href} />}>{onwards.label}</Button>
               </CardContent>
             </Card>
           )}

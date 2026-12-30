@@ -4,7 +4,7 @@ import { absoluteUrl, DEFAULT_SITE_NAME, paths } from './site'
 import { truncate } from './meta'
 
 /** Collections that get the plugin's `meta` group (Pages place the same fields in their SEO tab). */
-export const SEO_COLLECTIONS = ['news', 'galleries', 'videos', 'products'] as const
+export const SEO_COLLECTIONS = ['news', 'galleries', 'videos', 'products', 'events'] as const
 
 type Doc = Record<string, any>
 
@@ -61,7 +61,7 @@ export const seo = seoPlugin({
           ? d.coverImage
           : collectionSlug === 'videos'
             ? d.thumbnail
-            : collectionSlug === 'products'
+            : collectionSlug === 'products' || collectionSlug === 'events'
               ? d.image
               : collectionSlug === 'pages'
                 ? d.seoImage
@@ -86,6 +86,8 @@ export const seo = seoPlugin({
         return absoluteUrl(paths.video(d.slug))
       case 'products':
         return absoluteUrl(paths.product(d.slug))
+      case 'events':
+        return absoluteUrl(paths.event(d.slug))
       default:
         return ''
     }

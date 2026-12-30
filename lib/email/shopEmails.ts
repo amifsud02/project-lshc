@@ -1,4 +1,6 @@
 import type { Payload } from 'payload'
+import { eventsForOrder } from '@/lib/events/data'
+import { dateText, timeText, type ClubEvent } from '@/lib/events/types'
 import { summarizeOrderFor } from '@/lib/shop/orderQuestions'
 import type { OrderSummary } from '@/lib/shop/orderSummary'
 import type { ShopSettings } from '@/lib/shop/settings'
@@ -25,20 +27,23 @@ type Context = {
   staffEmails: string[]
   clubName: string
   contactEmail?: string
+  /** The events this order has tickets for. */
+  events: ClubEvent[]
 }
 
 async function loadContext(payload: Payload, order: any): Promise<Context> {
-  const [general, footer, summary] = await Promise.all([
+  const [general, footer, summary, events] = await Promise.all([
     payload.findGlobal({ slug: 'general', depth: 0 }),
     payload.findGlobal({ slug: 'footer', depth: 0 }),
     summarizeOrderFor(payload, order.items ?? []),
+    eventsForOrder(payload, order.items ?? []),
   ])
   const { shop } = generalFromPayload(general)
   const { clubName, contact } = footerFromPayload(footer)
   const staffEmails = String((general as any)?.shop?.staffEmails ?? '')
     .split(/[\s,;]+/)
     .filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))
-  return { order, summary, shop, staffEmails, clubName, contactEmail: contact.email }
+  return { order, summary, shop, staffEmails, clubName, contactEmail: contact.email, events }
 }
 
 const money = (ctx: Context, cents: number) => formatCents(cents, ctx.order.currency ?? 'eur')
@@ -74,7 +79,7 @@ function totalRows(ctx: Context): Row[] {
   const fee = (Number(o.total) || 0) - (Number(o.subtotal) || 0) - delivery + discount - taxAdded
   const rows: Row[] = []
   if (o.fulfilment?.method === 'deliver') rows.push({ label: o.fulfilment?.methodTitle || 'Delivery', amount: delivery ? money(ctx, delivery) : 'Free' })
-  else if (o.paymentProvider !== 'membrs') rows.push({ label: o.fulfilment?.methodTitle || 'Collection at the club', amount: delivery ? money(ctx, delivery) : 'Free' })
+  else if (o.paymentProvider !== 'membrs' && o.fulfilment?.method !== 'ticket') rows.push({ label: o.fulfilment?.methodTitle || 'Collection at the club', amount: delivery ? money(ctx, delivery) : 'Free' })
   if (discount > 0) rows.push({ label: o.couponCode ? `Coupon ${String(o.couponCode).toUpperCase()}` : 'Promo code', amount: `−${money(ctx, discount)}` })
   if (taxAdded > 0) rows.push({ label: 'Tax', amount: money(ctx, taxAdded) })
   if (fee > 0) rows.push({ label: o.paymentProvider === 'membrs' ? 'Rypple platform fee' : 'Other charges', amount: money(ctx, fee) })
@@ -91,6 +96,7 @@ const addressOf = (o: any) =>
 function nextStep(ctx: Context): [string, string] {
   const o = ctx.order
   if (o.paymentProvider === 'membrs') return ['Your membership card', 'Rypple emails each member their digital card. Show it at the club to use member benefits.']
+  if (o.fulfilment?.method === 'ticket') return ['At the door', 'Show this email or give your name when you arrive. There is nothing to print or collect.']
   if (o.fulfilment?.method === 'deliver') return ['Delivery', `We'll deliver to ${addressOf(o)}${ctx.shop.delivery.details ? ` (${ctx.shop.delivery.details})` : ''} and email you when it's on its way.`]
   return [
     'Collecting your order',
@@ -98,12 +104,18 @@ function nextStep(ctx: Context): [string, string] {
   ]
 }
 
+/** "Annual BBQ & Awards Night: Saturday 3 July 2027, 19:30, De La Salle College" for each event in the order. */
+const eventLines = (ctx: Context) =>
+  ctx.events.map((e) => `${e.title}: ${[dateText(e), timeText(e), e.place?.name, e.place?.address].filter(Boolean).join(', ')}`)
+
 /** Seller details and cancellation rights: the order confirmation is the buyer's durable record of the sale. */
 function legalFooter(ctx: Context): string[] {
   return [
     [ctx.clubName, 'Malta', ctx.contactEmail].filter(Boolean).join(' · '),
     // Goods carry the 14-day right to cancel; memberships are handled by Rypple's own terms.
-    ...(ctx.order.paymentProvider === 'membrs'
+    // Tickets for a set date are exempt from it.
+    ...(ctx.events.length ? ["Event tickets are for a set date, so the 14-day right to cancel doesn't cover them. If you can't come, reply to this email."] : []),
+    ...(ctx.order.paymentProvider === 'membrs' || ctx.order.fulfilment?.method === 'ticket'
       ? []
       : ["You can cancel items that aren't personalised within 14 days of receiving them. Reply to this email to do so. Personalised items can't be returned."]),
     ...(ctx.shop.termsUrl ? [`Terms of sale: ${absolute(ctx.shop.termsUrl)}`] : []),
@@ -130,13 +142,13 @@ function build(ctx: Context, kind: ShopEmailKind): RenderedEmail {
         html: shell(
           `Thanks for your order, ${firstName(o)}`,
           `Order ${num} is paid. ${title}.`,
-          paragraph(`Order ${num} · paid ${dateOf(o.paidAt)}`) + rowsHtml(rows) + callout(title, body) + paragraph('Questions? Just reply to this email.'),
+          paragraph(`Order ${num} · paid ${dateOf(o.paidAt)}`) + rowsHtml(rows) + eventLines(ctx).map((line) => callout('Your event', line)).join('') + callout(title, body) + paragraph('Questions? Just reply to this email.'),
         ),
-        text: [`Thanks for your order, ${firstName(o)}`, `Order ${num} · paid ${dateOf(o.paidAt)}`, '', ...textRows(rows), '', `${title}: ${body}`, '', ...legalFooter(ctx)].join('\n'),
+        text: [`Thanks for your order, ${firstName(o)}`, `Order ${num} · paid ${dateOf(o.paidAt)}`, '', ...textRows(rows), '', ...eventLines(ctx), `${title}: ${body}`, '', ...legalFooter(ctx)].join('\n'),
       }
     }
     case 'staff': {
-      const method = o.paymentProvider === 'membrs' ? 'Membership (Rypple)' : o.fulfilment?.method === 'deliver' ? `Deliver to ${addressOf(o)}` : 'Collect at the club'
+      const method = o.paymentProvider === 'membrs' ? 'Membership (Rypple)' : o.fulfilment?.method === 'deliver' ? `Deliver to ${addressOf(o)}` : o.fulfilment?.method === 'ticket' ? 'Event tickets, nothing to hand over' : 'Collect at the club'
       const pairs: [string, string][] = [
         ['Buyer', String(o.customerName || o.customerEmail)],
         ['Contact', [o.customerEmail, o.customerPhone].filter(Boolean).join(' · ')],
@@ -148,7 +160,7 @@ function build(ctx: Context, kind: ShopEmailKind): RenderedEmail {
       const link = `${SITE_URL}/admin/collections/orders/${o.id}`
       return {
         to: ctx.staffEmails,
-        subject: `New order ${num} · ${money(ctx, Number(o.total) || 0)} · ${o.fulfilment?.method === 'deliver' ? 'Delivery' : o.paymentProvider === 'membrs' ? 'Membership' : 'Collect'}`,
+        subject: `New order ${num} · ${money(ctx, Number(o.total) || 0)} · ${o.fulfilment?.method === 'deliver' ? 'Delivery' : o.paymentProvider === 'membrs' ? 'Membership' : o.fulfilment?.method === 'ticket' ? 'Tickets' : 'Collect'}`,
         html: shell(`New order ${num}`, `${o.customerName || o.customerEmail} paid ${money(ctx, Number(o.total) || 0)}.`, keyValues(pairs) + rowsHtml(rows) + `<div style="margin-top:18px;">${button('Open the order', link)}</div>`, [
           `Sent to the shop staff list in Site Settings → Shop.`,
         ]),

@@ -2,6 +2,8 @@
 
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { findTicketEvent } from '@/lib/events/data'
+import { getProductById } from '@/lib/shop/products'
 import { normalizeVariants } from '@/lib/shop/variants'
 
 export type CurrentPrice = { price: number; available: boolean; imageUrl?: string }
@@ -24,12 +26,19 @@ export async function getCurrentPrices(keys: string[]): Promise<Record<string, C
     select: { price: true, active: true, type: true, image: true, variantOptions: true, variants: true },
   })
   const mediaUrl = (image: any) => (typeof image === 'object' && image ? (image.url ?? undefined) : undefined)
+  // Tickets also stop being for sale when their event's sales are closed.
+  const closed = new Set<string>()
+  for (const doc of docs.filter((d) => d.type === 'ticket')) {
+    const product = await getProductById(String(doc.id))
+    const event = product && (await findTicketEvent(payload, product))
+    if (event?.tickets.state !== 'open') closed.add(String(doc.id))
+  }
   const result: Record<string, CurrentPrice> = {}
   for (const key of wanted) {
     const [id, variantId] = key.split(':')
     const doc: any = docs.find((d) => String(d.id) === id)
     if (!doc) continue
-    const productOn = Boolean(doc.active) && doc.type !== 'membership'
+    const productOn = Boolean(doc.active) && doc.type !== 'membership' && !closed.has(id)
     const { variants } = normalizeVariants(doc, mediaUrl)
     if (variantId) {
       const v = variants.find((x) => x.id === variantId)

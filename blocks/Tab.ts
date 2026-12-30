@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 import { RichTextBlock } from './RichText'
 import { AdSlotBlock } from './AdSlot'
 import { CarouselBlock } from './Carousel'
+import { EventsBlock } from './Events'
 import { FixtureListBlock } from './FixtureList'
 import { StandingsBlock } from './Standings'
 import { PlayerGridBlock } from './PlayerGrid'
@@ -33,6 +34,7 @@ export const TabBlock: Block = {
             AdSlotBlock,
             CarouselBlock,
             FixtureListBlock,
+            EventsBlock,
             StandingsBlock,
             PlayerGridBlock,
           ],

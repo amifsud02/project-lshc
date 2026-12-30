@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 
 import { HeroBlock } from './Hero'
 import { PageHeaderBlock } from './PageHeader'
+import { EventsBlock } from './Events'
 import { FixtureListBlock } from './FixtureList'
 import { StandingsBlock } from './Standings'
 import { NewsSectionBlock } from './NewsSection'
@@ -33,6 +34,7 @@ export const PageLayoutBlocks: Block[] = [
   RichTextBlock,
   NewsSectionBlock,
   FixtureListBlock,
+  EventsBlock,
   StandingsBlock,
   PlayerGridBlock,
   CarouselBlock,
@@ -57,6 +59,7 @@ export const PageLayoutBlocks: Block[] = [
 ]
 
 export {
+  EventsBlock,
   HeroBlock,
   PageHeaderBlock,
   FixtureListBlock,

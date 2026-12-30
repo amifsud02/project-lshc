@@ -86,6 +86,8 @@ type QuoteInput = {
   subtotal: number
   /** Units in the cart, for per-item shipping and fixed product discounts. */
   units: number
+  /** Units someone has to collect or have delivered; defaults to `units`. 0 for a cart of tickets only. */
+  toHandOver?: number
   country: string
   optionId?: string
   coupon?: CouponTerms | null
@@ -94,15 +96,18 @@ type QuoteInput = {
   withShipping?: boolean
 }
 
-export function quote({ rules, subtotal, units, country, optionId, coupon, formatPrice, withShipping = true }: QuoteInput): Quote {
+/** The only "shipping" option for a cart of event tickets. */
+const TICKET_OPTION: ShippingOption = { id: 'tickets', title: 'Tickets by email', method: 'ticket', price: 0, taxable: false, available: true }
+
+export function quote({ rules, subtotal, units, toHandOver = units, country, optionId, coupon, formatPrice, withShipping = true }: QuoteInput): Quote {
   const discount = discountFor(coupon, subtotal, units)
   const afterDiscount = subtotal - discount
   const zone = matchZone(rules.zones, country)
 
-  const options: ShippingOption[] = (zone?.methods ?? []).map((m) => {
+  const options: ShippingOption[] = units > 0 && toHandOver === 0 ? [TICKET_OPTION] : (zone?.methods ?? []).map((m) => {
     if (m.kind === 'local_pickup') return { id: m.id, title: m.title, details: m.details, method: 'collect', price: m.cost, taxable: true, available: true }
     if (m.kind === 'flat_rate')
-      return { id: m.id, title: m.title, details: m.details, method: 'deliver', price: m.cost + m.perItem * units, taxable: m.taxable, available: true }
+      return { id: m.id, title: m.title, details: m.details, method: 'deliver', price: m.cost + m.perItem * toHandOver, taxable: m.taxable, available: true }
     const base = m.ignoreDiscounts ? subtotal : afterDiscount
     const minOk = base >= m.minAmount
     const couponOk = Boolean(coupon?.freeShipping)

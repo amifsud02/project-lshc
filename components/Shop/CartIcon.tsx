@@ -6,7 +6,8 @@ import { useCart } from '@/lib/shop/cart'
 
 const emptySubscribe = () => () => {}
 
-export default function CartIcon() {
+/** The cart link. While the shop is hidden (`always` off) it only shows once event tickets are in the cart. */
+export default function CartIcon({ always = true }: { always?: boolean }) {
   const count = useCart((s) => s.itemCount())
   // Render the badge only after hydration so the server/client markup match
   const mounted = useSyncExternalStore(
@@ -14,6 +15,8 @@ export default function CartIcon() {
     () => true,
     () => false
   )
+
+  if (!always && !(mounted && count > 0)) return null
 
   return (
     <Link

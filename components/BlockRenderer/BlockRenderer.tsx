@@ -30,6 +30,7 @@ import Stats from '@/components/Blocks/Stats'
 import Steps from '@/components/Blocks/Steps'
 import CtaBanner from '@/components/Blocks/CtaBanner'
 import MediaText from '@/components/Blocks/MediaText'
+import EventsSection from '@/components/Events/EventsSection'
 import NextMatch from '@/components/Blocks/NextMatch'
 import LatestVideos from '@/components/Blocks/LatestVideos'
 import BlockTabs from './BlockTabs'
@@ -492,6 +493,7 @@ const REGISTRY: Record<string, ComponentType<any>> = {
   richText: RichTextAdapter,
   newsSection: NewsSectionAdapter,
   fixtureList: FixtureListAdapter,
+  eventsSection: EventsSection,
   standings: StandingsAdapter,
   playerGrid: PlayerGridAdapter,
   carousel: CarouselAdapter,
